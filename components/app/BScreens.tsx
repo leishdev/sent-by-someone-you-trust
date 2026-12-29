@@ -51,7 +51,6 @@ export function SentScreen() {
       </Scroll>
       <Actions>
         <Btn onClick={() => go("b7")}>{t.backToChat}</Btn>
-        <Btn kind="text" onClick={() => go("d0b")}>{t.rohan}: {t.dSmsLink}</Btn>
       </Actions>
     </Page>
   );

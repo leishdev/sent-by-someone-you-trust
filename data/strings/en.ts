@@ -44,7 +44,7 @@ export const en = {
   callCaption: "Uses your normal phone line, not WhatsApp",
   smsRohan: "Send Rohan an SMS",
   openAnyway: "Open anyway (wait 10 s)",
-  alreadyOpened: "Already opened it? Get help now",
+  alreadyOpened: "Already\u00a0opened\u00a0it? Get help now",
 
   // Calls
   calling: "Calling",

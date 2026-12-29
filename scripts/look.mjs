@@ -6,12 +6,12 @@ const base = process.env.BASE ?? "http://localhost:4310";
 const b = await chromium.launch();
 const jobs = [];
 const states = (name, q) => jobs.push(async () => {
-  const p = await b.newPage({ viewport: { width: 1600, height: 1000 } });
+  const p = await b.newPage({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1.4 });
   await p.goto(`${base}/states?${q}`);
-  for (const g of await p.locator("main section").all()) { await g.scrollIntoViewIfNeeded(); }
-  const secs = await p.locator("main section").all();
+  for (const g of await p.locator("main > section").all()) { await g.scrollIntoViewIfNeeded(); }
+  const secs = await p.locator("main > section").all();
   for (let i = 0; i < secs.length; i++) {
-    for (const li of await secs[i].locator("li").all()) await li.scrollIntoViewIfNeeded();
+    for (const li of await secs[i].locator(":scope > ul > li").all()) await li.scrollIntoViewIfNeeded();
     await p.waitForTimeout(250);
     await secs[i].screenshot({ path: `${out}/${name}-${i}.png` });
   }

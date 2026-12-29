@@ -4,6 +4,7 @@
 .app {
   --bg: #ffffff;
   --bg-2: #f0f2f5;
+  --sheet: #ffffff;
   --bg-chat: #efeae2;
   --bubble-in: #ffffff;
   --bubble-out: #d9fdd3;
@@ -29,6 +30,7 @@
 .app[data-theme="dark"] {
   --bg: #0b141a;
   --bg-2: #1f2c33;
+  --sheet: #162127;
   --bg-chat: #0b141a;
   --bubble-in: #202c33;
   --bubble-out: #005c4b;
@@ -71,6 +73,7 @@
 @theme inline {
   --color-bg: var(--bg);
   --color-bg-2: var(--bg-2);
+  --color-sheet: var(--sheet);
   --color-chat: var(--bg-chat);
   --color-in: var(--bubble-in);
   --color-out: var(--bubble-out);
@@ -124,7 +127,7 @@
   .t-time { font-size: calc(12px * var(--ts)); line-height: calc(16px * var(--ts)); }
   .med { font-weight: 500; }
   .app:lang(hi) :is(.t-title, .t-head, .t-btn, .med), .app:lang(kn) :is(.t-title, .t-head, .t-btn, .med) { font-weight: 600; }
-  .app:lang(kn) { overflow-wrap: anywhere; }
+  .app { overflow-wrap: break-word; }
 
   .ripple { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
   .ripple::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity 120ms; pointer-events: none; }

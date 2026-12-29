@@ -28,30 +28,16 @@ export function Bubble({ out, from, time, tail = true, children, className = "" 
 const Text = ({ children }: { children: ReactNode }) => <p className="t-body px-2 pt-1">{children}</p>;
 
 /* ---------- A drawn wedding card, so photo and video bubbles have something real in them ---------- */
-export function WeddingCard({ className = "" }: { className?: string }) {
-  const n = 11;
-  return (
-    <svg viewBox="0 0 264 176" className={className} aria-hidden="true">
-      <rect width="264" height="176" fill="#7c1f2b" />
-      <rect x="12" y="12" width="240" height="152" rx="2" fill="#fbf3e2" />
-      <rect x="17" y="17" width="230" height="142" fill="none" stroke="#c39a4a" />
-      {Array.from({ length: n }, (_, i) => {
-        const x = 24 + i * 21.6;
-        return <g key={i}><path d={`M${x} 17v${i % 2 ? 12 : 20}`} stroke="#5c7a3a" /><circle cx={x} cy={i % 2 ? 31 : 39} r="4.5" fill={i % 2 ? "#e2952b" : "#cf6a1c"} /></g>;
-      })}
-      <text x="132" y="84" textAnchor="middle" fontFamily="Georgia, serif" fontSize="24" fill="#7c1f2b">Neha &amp; Karan</text>
-      <path d="M96 97h72" stroke="#c39a4a" />
-      <text x="132" y="118" textAnchor="middle" fontFamily="Georgia, serif" fontSize="12" fill="#5a3a2a">Sunday, 17 January, 7 pm</text>
-      <text x="132" y="136" textAnchor="middle" fontFamily="Georgia, serif" fontSize="12" fill="#5a3a2a">Community Hall, Garden Road</text>
-    </svg>
-  );
-}
+const WeddingCard = ({ alt }: { alt: string }) => (
+  // eslint-disable-next-line @next/next/no-img-element
+  <img src="/card.svg" width={264} height={176} alt={alt} className="block h-auto w-full" />
+);
 
 /* ---------- File bubbles ---------- */
 function FileToday({ name, meta, onClick, pdf }: { name: string; meta: string; onClick: () => void; pdf?: boolean }) {
   return (
     <Tap onClick={onClick} className="m-1 mb-0 flex w-[calc(100%-8px)] items-center gap-3 rounded-md bg-inset p-3 text-left">
-      <Icon name={pdf ? "picture_as_pdf" : "android"} size={28} className="text-text-2" />
+      <Icon name={pdf ? "picture_as_pdf" : "apps"} size={28} className="text-text-2" />
       <span className="min-w-0 flex-1">
         <span className="t-body block break-words">{name}</span>
         <span className="t-meta block text-text-2">{meta}</span>
@@ -65,7 +51,7 @@ function FileChecked({ onClick }: { onClick: () => void }) {
   return (
     <Tap onClick={onClick} className="block w-full rounded-lg p-2 pb-0 text-left">
       <span className="t-meta med flex items-start gap-2 rounded-lg bg-caution-bg px-3 py-2 text-caution">
-        <Icon name={app ? "android" : "folder_zip"} size={18} />
+        <Icon name={app ? "apps" : "folder_zip"} size={18} />
         <span>{app ? t.chipApp : t.chipArchive}</span>
       </span>
       <span className="block px-1 pt-3">
@@ -79,7 +65,7 @@ function FileChecked({ onClick }: { onClick: () => void }) {
 
 /* ---------- Chat screen ---------- */
 export function ChatScreen() {
-  const { t, f, sc, step, go, toast } = useEnv();
+  const { t, f, sc, step, go, toast, size } = useEnv();
   const today = step.startsWith("a");
   const group = !today && sc.chat === "family";
   const after = step === "b7" || step === "b6";
@@ -98,14 +84,15 @@ export function ChatScreen() {
           {group && <span className="t-meta block truncate text-text-2">{t.familyMembers}</span>}
         </h1>
         <div className="flex">
-          {!group && <IconBtn icon="videocam" label={t.videoCall} onClick={na} className="-mr-2" />}
+          {!group && size === "100" && <IconBtn icon="videocam" label={t.videoCall} onClick={na} className="-mr-2" />}
           <IconBtn icon="call" size={22} label={t.voiceCall} onClick={na} className="-mr-2" />
           <IconBtn icon="more_vert" label={t.more} onClick={na} />
         </div>
       </header>
 
-      <Scroll className="mt-[60px]">
-        <div className="flex min-h-full flex-col justify-end px-4 pt-4 pb-2">
+      {/* column-reverse opens the chat at its newest message */}
+      <Scroll className="mt-[60px] flex flex-col-reverse">
+        <div className="flex min-h-full shrink-0 flex-col justify-end px-4 pt-4 pb-2">
           <p className="t-time mb-2 self-center rounded-lg bg-in px-3 py-1 text-text-2">{t.today}</p>
           <div className="flex flex-col gap-2">
             {group ? (
@@ -124,12 +111,12 @@ export function ChatScreen() {
               ) : sc.file === "safe" ? (
                 <>
                   <Bubble time={at} tail={false} className="w-[86%]">
-                    <Tap aria-label={t.photo} onClick={plain} className="m-1 mb-0 block w-[calc(100%-8px)] overflow-hidden rounded-md"><WeddingCard className="block w-full" /></Tap>
+                    <Tap onClick={plain} className="m-1 mb-0 block w-[calc(100%-8px)] overflow-hidden rounded-md"><WeddingCard alt={t.photo} /></Tap>
                   </Bubble>
                   <Bubble time={at} tail={false} className="w-[86%]"><FileToday pdf name={fileName("safe")} meta={`${SIZE.safe} · PDF`} onClick={plain} /></Bubble>
                   <Bubble time={at} tail={false} className="w-[86%]">
-                    <Tap aria-label={t.video} onClick={plain} className="m-1 mb-0 block w-[calc(100%-8px)] overflow-hidden rounded-md">
-                      <WeddingCard className="block w-full" />
+                    <Tap onClick={plain} className="m-1 mb-0 block w-[calc(100%-8px)] overflow-hidden rounded-md">
+                      <WeddingCard alt={t.video} />
                       <span className="absolute inset-0 grid place-items-center"><span className="grid size-12 place-items-center rounded-full bg-black/60 text-white"><Icon name="play_arrow" /></span></span>
                       <span className="t-time absolute bottom-2 left-2 rounded bg-black/60 px-1 text-white">0:24</span>
                     </Tap>

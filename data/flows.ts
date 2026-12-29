@@ -15,10 +15,12 @@ export interface Scenario {
   who: "papa" | "rohan";
   via: "call" | "sms";
   asked: "no" | "yes";
+  /** Where Rohan entered the first-hour steps: after warning everyone (D4), or early because the app won't uninstall */
+  entry: "d4" | "stuck";
 }
 export const DEFAULTS: Scenario = {
   file: "apk", chat: "rohan", call: "answers", net: "online", send: "ok", protect: "blocks",
-  help: "ok", timer: "normal", devices: "unknown", uninstall: "ok", who: "papa", via: "call", asked: "no",
+  help: "ok", timer: "normal", devices: "unknown", uninstall: "ok", who: "papa", via: "call", asked: "no", entry: "d4",
 };
 
 export const FLOWS: Record<FlowId, { name: string; line: string; start: string }> = {
@@ -46,7 +48,7 @@ export const STEPS: Record<string, StepInfo> = {
   "b-reply": { flow: "b", title: "Rohan replies", side: true, time: "8:07" },
   "b-yes": { flow: "b", title: "Rohan did send it", side: true, time: "8:05" },
   "b-offline": { flow: "b", title: "You're offline", side: true, time: "8:03" },
-  "b-wait": { flow: "b", title: "Open anyway, 10-second wait", side: true, time: "8:05" },
+  "b-wait": { flow: "b", title: "Open anyway, with a wait", side: true, time: "8:05" },
   "b-install": { flow: "b", title: "Install screen with reminder", side: true, time: "8:05" },
   "b-blocked": { flow: "b", title: "Play Protect blocks it", side: true, time: "8:05" },
   "b-failed": { flow: "b", title: "Warnings didn't send", side: true, time: "8:06" },
@@ -124,7 +126,7 @@ export const STATE_GROUPS: { title: string; flow: FlowId; cards: StateCard[] }[]
     { step: "b-sms", label: "SMS sent, waiting", edge: 6 },
     { step: "b-reply", label: "Rohan replies", edge: 6 },
     { step: "b-yes", label: "Rohan did send it", edge: 7 },
-    { step: "b-wait", label: "Open anyway, 10-second wait", edge: 8 },
+    { step: "b-wait", label: "Open anyway, with a wait", edge: 8 },
     { step: "b-install", label: "Install screen with reminder", edge: 8 },
     { step: "b-blocked", label: "Play Protect blocks it", edge: 8 },
     { step: "b-failed", label: "Warnings didn't send", edge: 9 },

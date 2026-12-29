@@ -59,7 +59,7 @@ export function Page({ children, className = "bg-bg" }: { children: ReactNode; c
   return <div className={`flex h-full flex-col pt-[var(--sb)] pb-[var(--nb)] ${className}`}>{children}</div>;
 }
 export function Scroll({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`noscroll min-h-0 flex-1 overflow-y-auto overscroll-contain ${className}`}>{children}</div>;
+  return <div className={`noscroll relative min-h-0 flex-1 overflow-y-auto overscroll-contain ${className}`}>{children}</div>;
 }
 export function TopBar({ title, onBack, danger }: { title: string; onBack: () => void; danger?: boolean }) {
   const { t } = useEnv();
@@ -72,9 +72,9 @@ export function TopBar({ title, onBack, danger }: { title: string; onBack: () =>
 }
 export const Actions = ({ children }: { children: ReactNode }) => <div className="flex shrink-0 flex-col gap-2 px-4 pt-3 pb-4">{children}</div>;
 
-export function Avatar({ group, size = 40 }: { group?: boolean; size?: number }) {
+export function Avatar({ group, size = 40, tone = "bg-divider" }: { group?: boolean; size?: number; tone?: string }) {
   return (
-    <span className="grid shrink-0 place-items-center rounded-full bg-divider text-text-2" style={{ width: size, height: size }}>
+    <span className={`grid shrink-0 place-items-center rounded-full ${tone} text-text-2`} style={{ width: size, height: size }}>
       <Icon name={group ? "group" : "person"} size={size * 0.6} />
     </span>
   );
@@ -89,7 +89,10 @@ function useDialog(onClose?: () => void) {
   useEffect(() => {
     const el = ref.current;
     if (!el || still) return;
-    if (el.closest(".screen")?.contains(document.activeElement)) el.focus({ preventScroll: true });
+    const root = el.closest<HTMLElement>(".screen");
+    const a = document.activeElement;
+    // Making the screen behind inert drops focus to <body>, so also move in when the app was already in use.
+    if (root?.contains(a) || (a === document.body && root?.dataset.used)) el.focus({ preventScroll: true });
     const key = (e: KeyboardEvent) => {
       if (e.key === "Escape") close.current?.();
       if (e.key !== "Tab") return;
@@ -111,7 +114,7 @@ export function Sheet({ title, sub, children, onClose }: { title: string; sub?: 
   return (
     <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}
       initial={{ y: "100%", opacity: 0.6 }} animate={{ y: 0, opacity: 1, transition: { duration: 0.25, ease: EASE } }} exit={{ y: "100%", opacity: 0, transition: { duration: 0.16, ease: [0.3, 0, 0.8, 0.15] } }}
-      className="noscroll absolute inset-x-0 bottom-0 z-30 max-h-[calc(100%-var(--sb)-8px)] overflow-y-auto rounded-t-[28px] bg-bg px-6 pb-[calc(var(--nb)+12px)] shadow-[0_-2px_16px_rgb(0_0_0/0.14)]">
+      className="noscroll absolute inset-x-0 bottom-0 z-30 max-h-[calc(100%-var(--sb)-8px)] overflow-y-auto rounded-t-[28px] bg-sheet px-6 pb-[calc(var(--nb)+12px)] shadow-[0_-2px_16px_rgb(0_0_0/0.14)]">
       <div className="mx-auto mt-3 mb-5 h-1 w-8 rounded-full bg-text-2 opacity-40" />
       <h2 id={id} className="t-title">{title}</h2>
       {sub && <p className="t-meta mt-1 text-text-2">{sub}</p>}
@@ -129,7 +132,7 @@ export function Alert({ title, children, actions, onClose }: { title: ReactNode;
     <div className="absolute inset-0 z-30 grid place-items-center px-6">
       <motion.div ref={ref} role="alertdialog" aria-modal="true" aria-labelledby={id} tabIndex={-1}
         initial={{ scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1, transition: { duration: 0.2, ease: EASE } }} exit={{ opacity: 0, transition: { duration: 0.1 } }}
-        className="noscroll max-h-[calc(100%-96px)] w-full overflow-y-auto rounded-[28px] bg-bg p-6 pb-4 shadow-[0_8px_28px_rgb(0_0_0/0.24)]">
+        className="noscroll max-h-[calc(100%-96px)] w-full overflow-y-auto rounded-[28px] bg-sheet p-6 pb-4 shadow-[0_8px_28px_rgb(0_0_0/0.24)]">
         <h2 id={id} className="t-title">{title}</h2>
         {children}
         <div className="mt-4 -mr-2 flex flex-wrap justify-end gap-2">{actions}</div>

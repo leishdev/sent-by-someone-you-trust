@@ -24,8 +24,8 @@ export function ChatListScreen() {
         <IconBtn icon="more_vert" label={t.more} onClick={() => toast(t.notInDemo)} />
       </header>
       {paused && (
-        <div role="status" className="mx-4 my-2 flex shrink-0 items-center gap-3 rounded-2xl bg-bg-2 py-2 pr-2 pl-4">
-          <Icon name="pause" /><p className="t-body med min-w-0 flex-1">{t.pausedBanner}</p>
+        <div role="status" className="mx-4 my-2 flex shrink-0 flex-wrap items-center gap-x-3 rounded-2xl bg-bg-2 py-2 pr-2 pl-4">
+          <Icon name="pause" /><p className="t-body med flex-[1_1_calc(130px*var(--ts))]">{t.pausedBanner}</p>
           <Tap onClick={() => go("d1")} className="t-btn min-h-12 rounded-[24px] px-3 text-brand">{t.seeWhy}</Tap>
         </div>
       )}
@@ -114,7 +114,7 @@ export function SecureScreen() {
               <>
                 <InlineError>{t.ds2Fail}</InlineError>
                 <div className="flex flex-col gap-2">
-                  <Btn icon="call" onClick={() => go("c-bank", { who: "rohan" })}>{t.ds2FailBtn}</Btn>
+                  <Btn icon="call" onClick={() => go("c1", { who: "rohan", entry: "stuck" })}>{t.ds2FailBtn}</Btn>
                   <Btn kind="text" onClick={() => go("d2c", { uninstall: "fail" })}>{t.ds2FailNext}</Btn>
                 </div>
               </>
@@ -264,7 +264,7 @@ export function MoneyScreen() {
         </div>
       </Scroll>
       <Actions>
-        <Btn onClick={() => go("c1", { who: "rohan" })}>{t.d4Btn}</Btn>
+        <Btn onClick={() => go("c1", { who: "rohan", entry: "d4" })}>{t.d4Btn}</Btn>
         <Btn kind="text" onClick={() => go("d5")}>{t.d4Skip}</Btn>
       </Actions>
     </Page>

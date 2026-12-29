@@ -58,6 +58,9 @@ export function Controls({ step, sc, go, onPick }: { step: string; sc: Scenario;
       <Segments label="Flow" hideLabel value={flow} options={(Object.keys(FLOWS) as FlowId[]).map((f) => ({ id: f, label: f.toUpperCase() }))} onChange={(f) => pick(FLOWS[f].start, { ...DEFAULTS })} />
       <p className="mt-3 mb-5 text-sm"><span className="font-medium">{FLOWS[flow].name}.</span> <span className="text-ink-2">{FLOWS[flow].line}</span></p>
 
+      {(step === "b6" || step === "b7") && (
+        <button type="button" onClick={() => pick("d0b", { ...DEFAULTS })} className="mb-5 flex min-h-11 w-full items-center justify-between rounded-lg bg-ink px-4 text-left text-sm font-medium text-paper">See the SMS on Rohan's phone<Icon name="arrow_forward" size={18} /></button>
+      )}
       <Section title="Steps"><ol className="-mx-3">{main.map(Row)}</ol></Section>
 
       {flow === "b" && (

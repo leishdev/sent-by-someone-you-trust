@@ -15,7 +15,7 @@ const lane = "sticky left-0 z-10 bg-paper pr-3";
 function CellBox({ c }: { c: Cell | null }) {
   if (!c) return <td className="p-0.5" />;
   const kind = c.kind ?? "plain";
-  const cls = `flex h-full min-h-[72px] flex-col justify-between gap-1 rounded-lg p-2.5 text-[13px] leading-[18px] ${LOOK[kind]}`;
+  const cls = `flex h-full min-h-[72px] flex-col justify-between gap-1 rounded-lg p-2.5 text-pretty text-[13px] leading-[18px] ${LOOK[kind]}`;
   return (
     <td className="h-px p-0.5 align-top">
       {c.href
@@ -66,7 +66,7 @@ export function Blueprint() {
             <Line label={LAST_LINE} />
             <tr>
               <th scope="row" className={`${lane} py-2 text-left align-top text-sm leading-[18px] font-medium`}>What the research found</th>
-              {EVIDENCE.map((e, i) => <td key={i} className="px-1.5 py-2 align-top text-[13px] leading-[18px]">{e}</td>)}
+              {EVIDENCE.map((e, i) => <td key={i} className="px-1.5 py-2 align-top text-[13px] leading-[18px] text-balance">{e}</td>)}
             </tr>
           </tbody>
         </table>

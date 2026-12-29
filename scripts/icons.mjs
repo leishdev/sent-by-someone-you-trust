@@ -5,7 +5,7 @@ android folder_zip picture_as_pdf play_arrow check close delete_forever delete c
 wifi signal_cellular_alt battery_full_alt call_end mic_off dialpad volume_up bluetooth add_call pause
 cloud_off sms schedule lock computer mobile desktop_windows shield gpp_bad search edit_square
 notifications keyboard key done_all restart_alt tune backspace error visibility image
-undo wifi_off account_circle block timer flag arrow_forward open_in_new forum logout`.split(/\s+/);
+undo wifi_off account_circle block timer flag arrow_forward open_in_new forum logout apps`.split(/\s+/);
 const fill = new Set(["person", "group", "android", "call", "call_end", "play_arrow", "mic", "signal_cellular_alt", "battery_full_alt", "error", "gpp_bad", "image"]);
 const out = names.map((n) => {
   const svg = readFileSync(`node_modules/@material-symbols/svg-400/rounded/${n}${fill.has(n) ? "-fill" : ""}.svg`, "utf8");

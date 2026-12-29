@@ -34,6 +34,7 @@ export function FirstHour() {
   const { t, f, sc, step, go, toast, still } = useEnv();
   const n = DONE[step];
   const rohan = sc.who === "rohan";
+  const warned = rohan && sc.entry === "d4"; // already told all 38 chats in D3
   const facts = useFacts();
   const [extra, setExtra] = useState(0);
   useEffect(() => {
@@ -42,10 +43,10 @@ export function FirstHour() {
     return () => clearInterval(id);
   }, [still]);
   const over = sc.timer === "over";
-  const count = n + (rohan && n < 4 ? 1 : 0); // Rohan has already warned everyone
-  const st = (i: number) => (i < n || (rohan && i === 3) ? "done" : i === n ? "now" : "todo") as "done" | "now" | "todo";
+  const count = n + (warned && n < 4 ? 1 : 0);
+  const st = (i: number) => (i < n || (warned && i === 3) ? "done" : i === n ? "now" : "todo") as "done" | "now" | "todo";
   const meta = (i: number) => (i < n && !rohan ? TIMES.done[i] : undefined);
-  const back = () => go(rohan ? "d4" : "b1");
+  const back = () => go(!rohan ? "b1" : warned ? "d4" : "d-stuck");
 
   if (n === 5) return (
     <Page>
@@ -60,7 +61,7 @@ export function FirstHour() {
       </Scroll>
       <Actions>
         <Btn onClick={() => toast(t.shared)}>{t.share}</Btn>
-        <Btn kind="text" onClick={() => go(rohan ? "d5" : "b1")}>{rohan ? t.dBack : t.c3Finish}</Btn>
+        <Btn kind="text" onClick={() => go(!rohan ? "b1" : warned ? "d5" : "d2c")}>{rohan ? t.dBack : t.c3Finish}</Btn>
       </Actions>
     </Page>
   );
@@ -92,7 +93,7 @@ export function FirstHour() {
           </Step>
           <Step n={4} state={st(3)} title={st(3) === "done" ? t.s4Done : t.s4} meta={meta(3)}>
             <p className="t-body">{t.s4Body}</p>
-            <Quote>{f("s4Msg")}</Quote>
+            <Quote>{rohan ? t.d3Msg : f("s4Msg")}</Quote>
             <Btn icon="sms" onClick={() => { go("c2c"); toast(t.s4Done); }}>{t.s4Btn}</Btn>
           </Step>
           <Step n={5} state={st(4)} title={t.s5} meta={meta(4)}>

@@ -92,19 +92,22 @@ export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, 
   const [key, Screen] = base(step);
   const sheet = SHEETS[step];
 
-  // When a new screen replaces the one that held focus, move focus to it.
-  const last = useRef(key);
+  // When a screen or sheet that held focus goes away, move focus to what is showing now.
+  const last = useRef(step);
+  const hasSheet = !!sheet;
   useEffect(() => {
-    if (still || last.current === key) return;
-    last.current = key;
-    const a = document.activeElement;
-    if (!sheet && (a === document.body || root.current?.contains(a))) [...(root.current?.querySelectorAll<HTMLElement>("[data-base]") ?? [])].pop()?.focus({ preventScroll: true });
-  }, [key, sheet, still]);
+    if (still || last.current === step) return;
+    last.current = step;
+    const el = root.current, a = document.activeElement;
+    if (hasSheet || !el) return;
+    const base = [...el.querySelectorAll<HTMLElement>("[data-base]")].pop();
+    if (el.contains(a) ? !base?.contains(a) : a === document.body && el.dataset.used) base?.focus({ preventScroll: true });
+  }, [step, hasSheet, still]);
 
   const offline = sc.net === "offline" || /^c(1b|2|3|-bank|-1930|-no)/.test(step);
   return (
     <EnvCtx.Provider value={env}>
-      <div ref={root} lang={lang} data-theme={theme} data-size={size} className="screen app">
+      <div ref={root} onFocus={(e) => { e.currentTarget.dataset.used = "1"; }} lang={lang} data-theme={theme} data-size={size} className="screen app">
         <AnimatePresence initial={false}>
           <motion.div key={key} data-base tabIndex={-1} inert={!!sheet} className="absolute inset-0"
             initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EASE } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>

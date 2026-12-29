@@ -9,3 +9,8 @@
 - **If the app won't uninstall, D5 does not say "secure".** Sending stays paused.
 - **"Your bank"** replaces "State Bank" from the Figma frame C2.
 - **Open question:** the SMS link to Rohan (B5 to D0b) may teach people to trust links in SMS. The text also gives a path without the link.
+- **Phases were built together.** Phases 1 to 6 share one commit and there is one critique, not one per phase.
+- **App files use a neutral grid icon.** The Android robot is a Google mark.
+- **The mobile "Prototype" chip sits where the status bar would be,** so it never covers a button.
+- **The phone is drawn smaller on short laptop screens** so all of it stays visible. Its layout is still 360x780.
+- **Flow D is translated too,** so the language switch never does nothing.

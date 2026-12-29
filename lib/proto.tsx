@@ -9,7 +9,9 @@ import { fileName } from "@/data/cast";
 export type Lang = "en" | "hi" | "kn";
 export interface Prefs { lang: Lang; theme: "light" | "dark"; size: "100" | "130" }
 export const LANGS: { id: Lang; label: string }[] = [{ id: "en", label: "English" }, { id: "hi", label: "हिन्दी" }, { id: "kn", label: "ಕನ್ನಡ" }];
-export const STRINGS: Record<Lang, Strings> = { en, hi, kn };
+/** Keep a number with the word after it, so "9 min" or "5 ರಲ್ಲಿ" never splits across lines. */
+const glue = (s: Strings) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.replace(/(\d|\{n\}) (?=\S)/g, "$1\u00a0")])) as Strings;
+export const STRINGS: Record<Lang, Strings> = { en: glue(en), hi: glue(hi), kn: glue(kn) };
 
 /* ---------- Prefs, kept in localStorage. ?lang= ?theme= ?size= in the URL win. ---------- */
 const BASE: Prefs = { lang: "en", theme: "light", size: "100" };

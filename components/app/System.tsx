@@ -31,7 +31,7 @@ export function CallScreen({ to }: { to: "rohan" | "bank" | "1930" }) {
   const next = () => {
     if (to === "rohan") go(fails ? "b-missed" : "b4");
     else if (to === "bank") go(fails ? "c-nobank" : "c2", { help: "ok" });
-    else go(fails ? "c-no1930" : sc.who === "rohan" ? "c2c" : "c2b", { help: "ok" });
+    else go(fails ? "c-no1930" : sc.who === "rohan" && sc.entry === "d4" ? "c2c" : "c2b", { help: "ok" });
   };
   useEffect(() => { if (fails && sec >= 1) next(); }); // rings out
   const ringing = sec < 0 || fails;
@@ -42,7 +42,7 @@ export function CallScreen({ to }: { to: "rohan" | "bank" | "1930" }) {
       <Scroll>
         <div className="flex min-h-full flex-col px-6">
           <div className="flex flex-col items-center pt-8 text-center">
-            {to === "rohan" && <Avatar size={96} />}
+            {to === "rohan" && <Avatar size={96} tone="bg-bg" />}
             <h1 className="t-title mt-4">{name}</h1>
             {to === "rohan" && <p className="t-body mt-1">{t.mobile}</p>}
             <p className="t-body mt-1 tabular-nums" role="timer" aria-live="off">{ringing ? t.calling : `00:${String(sec + (still ? 0 : 1)).padStart(2, "0")}`}</p>
@@ -137,7 +137,7 @@ export function InstallScreen() {
   );
 }
 function AppTitle() {
-  return <span className="flex items-center gap-3"><Icon name="android" className="text-text-2" /><span>{FILE_BASE}</span></span>;
+  return <span className="flex items-center gap-3"><Icon name="apps" className="text-text-2" /><span>{FILE_BASE}</span></span>;
 }
 
 /* ---------- App info, for uninstalling ---------- */
@@ -153,7 +153,7 @@ export function AppInfoScreen() {
           <div className="flex shrink-0 items-center px-1 pt-1"><IconBtn icon="arrow_back" label={t.back} onClick={() => go("d2b")} /><h1 className="t-head">{t.appInfo}</h1></div>
           <Scroll className="px-4">
             <div className="flex flex-col items-center py-6 text-center">
-              <span className="grid size-16 place-items-center rounded-2xl bg-divider text-text-2"><Icon name="android" size={36} /></span>
+              <span className="grid size-16 place-items-center rounded-2xl bg-bg text-text-2"><Icon name="apps" size={36} /></span>
               <h2 className="t-title mt-3">{FILE_BASE}</h2>
             </div>
             <div className="grid grid-cols-2 gap-2">

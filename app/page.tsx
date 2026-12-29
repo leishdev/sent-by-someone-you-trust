@@ -7,9 +7,10 @@ import { FLOWS, stepHref, type FlowId } from "@/data/flows";
 export default function Hub() {
   return (
     <>
+      <main>
       <div className="stone overflow-hidden">
         <SiteNav here="/" />
-        <main className="mx-auto grid max-w-[1280px] items-center px-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-8">
+        <div className="hero mx-auto grid max-w-[1280px] items-center px-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-8">
           <div className="pt-8 lg:py-16">
             <Heading second="When a hacked relative sends a dangerous file.">Sent by someone you trust</Heading>
             <p className="mt-6 max-w-[54ch] text-[17px] leading-[26px]">
@@ -17,14 +18,14 @@ export default function Hub() {
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/app/b/b1" className="flex min-h-12 items-center gap-2 rounded-full bg-ink px-6 font-medium text-paper hover:bg-black">Open the prototype<Icon name="arrow_forward" size={20} /></Link>
-              <Link href="/blueprint" className="flex min-h-12 items-center rounded-full px-5 font-medium hover:bg-ink/5">See the blueprint</Link>
+              <Link href="/blueprint" className="flex min-h-12 items-center rounded-full px-5 font-medium hover:bg-ink/5 max-[480px]:px-0">See the blueprint</Link>
             </div>
           </div>
           <div className="hub-phone flex flex-col items-center">
             <HubPhone />
             <p className="max-w-[44ch] pb-10 text-center text-sm text-ink-2">{DISCLAIMER}</p>
           </div>
-        </main>
+        </div>
       </div>
 
       <section className="mx-auto max-w-[1280px] px-6 py-16 sm:px-10 sm:py-24">
@@ -45,6 +46,7 @@ export default function Hub() {
           <Link href="/states" className="flex min-h-12 items-center gap-2 underline-offset-4 hover:underline">Every screen and edge state<Icon name="arrow_forward" size={20} /></Link>
         </div>
       </section>
+      </main>
       <Footer />
     </>
   );

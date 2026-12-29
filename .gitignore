@@ -7,3 +7,6 @@ test-results
 playwright-report
 .env*
 review/lh-*.json
+
+.vercel
+.env*

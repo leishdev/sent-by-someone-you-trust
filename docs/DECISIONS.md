@@ -1,0 +1,11 @@
+# Decisions
+- **Android, not iPhone.** App files can't be installed on an iPhone. Options: iPhone frame, Android frame.
+- **Supporting text is #54656F, not #667781.** The brief's grey is only 3.88:1 on the chat background. The new one is 5.06:1.
+- **Dark primary buttons use dark text.** White on #00A884 is only 3.03:1; #0B141A is 6.14:1.
+- **Palette not confirmed against WhatsApp.** WhatsApp Web would not serve its styles to a script. Check by eye.
+- **"Warn your family" in Flow C goes by SMS.** Step 1 turns the internet off, so a WhatsApp message could not be sent.
+- **Step 5 says to use another phone or computer,** for the same reason.
+- **The details to read out also show on the 1930 and bank call screens.** Otherwise the call would cover them.
+- **If the app won't uninstall, D5 does not say "secure".** Sending stays paused.
+- **"Your bank"** replaces "State Bank" from the Figma frame C2.
+- **Open question:** the SMS link to Rohan (B5 to D0b) may teach people to trust links in SMS. The text also gives a path without the link.

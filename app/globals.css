@@ -1,0 +1,183 @@
+@import "tailwindcss";
+
+/* ---------- App tokens (inside the phone) ---------- */
+.app {
+  --bg: #ffffff;
+  --bg-2: #f0f2f5;
+  --bg-chat: #efeae2;
+  --bubble-in: #ffffff;
+  --bubble-out: #d9fdd3;
+  --inset: #f5f6f6;
+  --text: #111b21;
+  --text-2: #54656f;
+  --meta-out: #4b6358;
+  --divider: #e9edef;
+  --brand: #008069;
+  --on-brand: #ffffff;
+  --brand-tonal: #e0f2ec;
+  --on-brand-tonal: #00604f;
+  --caution-bg: #fff4d6;
+  --caution-text: #7a4a00;
+  --danger: #c62828;
+  --success-bg: #e7f6ec;
+  --success-text: #0b6b3a;
+  --scrim: rgb(11 20 26 / 0.5);
+  --ripple: rgb(17 27 33 / 0.08);
+  --ts: 1;
+  color-scheme: light;
+}
+.app[data-theme="dark"] {
+  --bg: #0b141a;
+  --bg-2: #1f2c33;
+  --bg-chat: #0b141a;
+  --bubble-in: #202c33;
+  --bubble-out: #005c4b;
+  --inset: #1a242a;
+  --text: #e9edef;
+  --text-2: #8696a0;
+  --meta-out: #b5d3cb;
+  --divider: #222d34;
+  --brand: #00a884;
+  --on-brand: #0b141a;
+  --brand-tonal: #103529;
+  --on-brand-tonal: #7fdcc2;
+  --caution-bg: #3a2d10;
+  --caution-text: #ffd687;
+  --danger: #ff8a80;
+  --success-bg: #12321f;
+  --success-text: #8fdcab;
+  --scrim: rgb(0 0 0 / 0.64);
+  --ripple: rgb(233 237 239 / 0.1);
+  color-scheme: dark;
+}
+.app[data-size="130"] { --ts: 1.3; }
+
+/* ---------- Prototype shell tokens (hub, blueprint, controls) ---------- */
+:root {
+  --ink: #1d1b18;
+  --ink-2: #575249;
+  --paper: #faf9f6;
+  --stone-1: #f1eee8;
+  --stone-2: #d6cfc3;
+  --line: #ddd7cc;
+  --go: #0b6b3a;
+  --go-bg: #e4f1e6;
+  --stop: #b3261e;
+  --stop-bg: #f9e4e0;
+  --type: #7a4a00;
+  --type-bg: #fdeec8;
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-bg-2: var(--bg-2);
+  --color-chat: var(--bg-chat);
+  --color-in: var(--bubble-in);
+  --color-out: var(--bubble-out);
+  --color-inset: var(--inset);
+  --color-text: var(--text);
+  --color-text-2: var(--text-2);
+  --color-meta-out: var(--meta-out);
+  --color-divider: var(--divider);
+  --color-brand: var(--brand);
+  --color-on-brand: var(--on-brand);
+  --color-tonal: var(--brand-tonal);
+  --color-on-tonal: var(--on-brand-tonal);
+  --color-caution-bg: var(--caution-bg);
+  --color-caution: var(--caution-text);
+  --color-danger: var(--danger);
+  --color-success-bg: var(--success-bg);
+  --color-success: var(--success-text);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-paper: var(--paper);
+  --color-line: var(--line);
+  --color-go: var(--go);
+  --color-go-bg: var(--go-bg);
+  --color-stop: var(--stop);
+  --color-stop-bg: var(--stop-bg);
+  --color-type: var(--type);
+  --color-type-bg: var(--type-bg);
+  --font-sans: var(--font-geist), system-ui, sans-serif;
+  --font-serif: var(--font-instrument), Georgia, serif;
+}
+
+@layer base {
+  html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
+  body { font-family: var(--font-geist), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  button { cursor: pointer; }
+  h1, h2, h3 { text-wrap: balance; }
+  p, li { text-wrap: pretty; }
+  :focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
+}
+
+/* ---------- App type scale (sp), scales with the text-size setting ---------- */
+@layer components {
+  .app { font-family: var(--font-roboto), var(--font-deva), var(--font-knda), sans-serif; color: var(--text); }
+  .app :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+  .app [tabindex="-1"]:focus-visible { outline: none; }
+  .t-title { font-size: calc(22px * var(--ts)); line-height: calc(28px * var(--ts)); font-weight: 500; text-wrap: balance; }
+  .t-head { font-size: calc(18px * var(--ts)); line-height: calc(24px * var(--ts)); font-weight: 500; text-wrap: balance; }
+  .t-body { font-size: calc(16px * var(--ts)); line-height: calc(22px * var(--ts)); text-wrap: pretty; }
+  .t-btn { font-size: calc(16px * var(--ts)); line-height: calc(20px * var(--ts)); font-weight: 500; text-wrap: balance; }
+  .t-meta { font-size: calc(13px * var(--ts)); line-height: calc(18px * var(--ts)); }
+  .t-time { font-size: calc(12px * var(--ts)); line-height: calc(16px * var(--ts)); }
+  .med { font-weight: 500; }
+  .app:lang(hi) :is(.t-title, .t-head, .t-btn, .med), .app:lang(kn) :is(.t-title, .t-head, .t-btn, .med) { font-weight: 600; }
+  .app:lang(kn) { overflow-wrap: anywhere; }
+
+  .ripple { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
+  .ripple::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity 120ms; pointer-events: none; }
+  .ripple:hover::after { opacity: 0.05; }
+  .ripple:active::after { opacity: 0.12; }
+  .ripple-dot { position: absolute; border-radius: 50%; background: currentColor; opacity: 0.16; transform: scale(0); animation: ripple 450ms ease-out forwards; pointer-events: none; }
+}
+@keyframes ripple { to { transform: scale(1); opacity: 0; } }
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin { animation: spin 900ms linear infinite; }
+
+/* ---------- Screen and phone frame ---------- */
+.screen { --sb: 36px; --nb: 24px; position: relative; overflow: hidden; background: var(--bg); width: 360px; height: 780px; isolation: isolate; }
+.device { position: relative; width: 376px; height: 796px; transform-style: preserve-3d; }
+.device-face { position: absolute; inset: 0; border-radius: 52px; background: #0c0d0e; padding: 8px; box-shadow: inset 0 0 0 1.5px #4d4a45, inset 0 0 0 3px #161616; }
+.device-face .screen { border-radius: 44px; }
+.device-edge { position: absolute; inset: 0; border-radius: 52px; }
+.device-key { position: absolute; width: 4px; right: -3px; border-radius: 2px; background: #6f6a62; }
+.device-glass { position: absolute; inset: 8px; border-radius: 44px; pointer-events: none; z-index: 5;
+  background: linear-gradient(118deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.07) 26%, rgb(255 255 255 / 0) 26.3%); }
+.camera { position: absolute; z-index: 45; top: 12px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #0c0d0e; box-shadow: inset 0 0 0 3px #17191b, inset 1px 1px 2px 3px #2a3340; pointer-events: none; }
+.contact { position: absolute; left: 4%; right: -6%; bottom: -30px; height: 56px; border-radius: 50%; background: radial-gradient(closest-side, rgb(54 44 30 / 0.46), rgb(54 44 30 / 0.16) 60%, transparent); filter: blur(10px); }
+.cast { position: absolute; left: 10%; right: -14%; top: 12%; bottom: -10px; border-radius: 60px; background: rgb(70 58 40 / 0.26); filter: blur(44px); }
+.stone { background: radial-gradient(120% 110% at 22% 8%, #f1eee8 0%, #e6e0d6 48%, #d6cfc3 100%); }
+.fit { zoom: 1; }
+@media (min-width: 600px) and (max-height: 920px) { .fit { zoom: 0.9; } }
+@media (min-width: 600px) and (max-height: 830px) { .fit { zoom: 0.8; } }
+@media (min-width: 600px) and (max-height: 740px) { .fit { zoom: 0.72; } }
+.stage-pad { padding: 48px 72px 72px; }
+
+/* Phones: the app fills the screen, no frame. */
+@media (max-width: 599px) {
+  .stage-live { position: fixed; inset: 0; background: none; }
+  .stage-live .stage-pad { padding: 0; }
+  .stage-live .fit, .stage-live .persp { height: 100%; }
+  .stage-live .device { width: 100%; height: 100%; transform: none !important; }
+  .stage-live .device-face { padding: 0; border-radius: 0; box-shadow: none; }
+  .stage-live .screen { width: 100%; height: 100dvh; border-radius: 0; --sb: 48px; --nb: max(8px, env(safe-area-inset-bottom)); }
+  .stage-live :is(.device-edge, .device-key, .device-glass, .camera, .contact, .cast, .statusbar, .navbar) { display: none; }
+}
+.noscroll { scrollbar-width: none; }
+.noscroll::-webkit-scrollbar { display: none; }
+.lazy { content-visibility: auto; contain-intrinsic-size: auto 900px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ripple-dot { display: none; }
+  .spin { animation-duration: 2.4s; }
+  html { scroll-behavior: auto; }
+}
+
+/* Hub on small screens: a smaller framed phone, still usable */
+@media (max-width: 599px) {
+  .hub-phone .fit { zoom: 0.78; }
+  .hub-phone .stage-pad { padding: 40px 0 56px; }
+}
+@media (min-width: 600px) and (max-width: 1023px) { .stage-pad { padding-top: 40px; } }

@@ -11,7 +11,7 @@ for (const size of ["100", "130"]) chunk(urls, 9).forEach((set, i) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     const bad: string[] = [];
     for (const u of set) {
-      await page.goto(withQ(u, `size=${size}`)); await page.waitForTimeout(150);
+      await page.goto(withQ(u, `size=${size}`)); await page.waitForTimeout(350); // past the fade-in, so contrast is measured on settled text
       const r = await new AxeBuilder({ page }).analyze();
       r.violations.forEach((v) => bad.push(`${u} ${v.id}: ${v.nodes[0].target} ${v.nodes[0].any[0]?.message ?? ""}`));
       bad.push(...await page.evaluate((url) => {

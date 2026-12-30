@@ -27,9 +27,11 @@ Flows: `a` today, `b` check with them first, `c` I opened it, `d` the hacked sen
 Add `?lang=hi` or `?size=130` to any `/app` or `/states` link. Edge states have links too, for example `/app/b/b2?chat=family`.
 
 ## Where things are
+- `data/files.ts` what happens to each kind of file, and the length of the wait
 - `data/` cast, flow list, blueprint and strings (`en`, `hi`, `kn`)
 - `components/app/` the phone screens
 - `components/PhoneStage.tsx` the iPhone frame, in CSS
+- `scripts/sweep.mjs` every screen at five sizes, three languages and two text sizes
 - `tests/` click-through tests, accessibility, touch targets and clipping
 - `docs/WHATSAPP-SPEC.md` measurements of WhatsApp for iPhone, and where they came from
 - `docs/DECISIONS.md` decisions and open questions

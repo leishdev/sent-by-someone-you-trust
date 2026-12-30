@@ -9,18 +9,24 @@ export function Segments<T extends string>({ label, value, options, onChange, hi
   return (
     <div role="radiogroup" aria-label={label}>
       {!hideLabel && <p aria-hidden="true" className="mb-2 text-sm text-ink-2">{label}</p>}
-      <div className="flex rounded-[12px] bg-ink/7 p-[3px]">
+      <div className="flex rounded-[12px] bg-ink/7 p-1">
         {options.map((o) => (
           <button key={o.id} type="button" role="radio" aria-checked={o.id === value} onClick={() => onChange(o.id)}
-            className={`min-h-10 flex-1 rounded-[9px] px-2 text-sm text-ink ${o.id === value ? "bg-white font-medium" : ""}`}>{o.label}</button>
+            className={`min-h-10 flex-1 rounded-[8px] px-2 text-sm text-ink ${o.id === value ? "bg-white font-medium" : ""}`}>{o.label}</button>
         ))}
       </div>
     </div>
   );
 }
 
-export function DisplayControls() {
+export function DisplayControls({ row }: { row?: boolean }) {
   const p = usePrefs();
+  if (row) return (
+    <div className="flex w-full gap-3 lg:w-[420px]">
+      <div className="min-w-0 flex-[3]"><Segments hideLabel label="Language" value={p.lang} options={LANGS} onChange={(lang) => setPrefs({ lang })} /></div>
+      <div className="min-w-0 flex-[2]"><Segments hideLabel label="Text size" value={p.size} options={[{ id: "100", label: "100%" }, { id: "130", label: "130%" }]} onChange={(size) => setPrefs({ size })} /></div>
+    </div>
+  );
   return (
     <div className="flex flex-col gap-4">
       <Segments label="Language" value={p.lang} options={LANGS} onChange={(lang) => setPrefs({ lang })} />
@@ -44,10 +50,10 @@ function More({ title, children, start = false }: { title: string; children: Rea
 }
 const Sub = ({ children }: { children: ReactNode }) => <h3 className="mt-4 mb-1 text-sm text-ink-2 first:mt-0">{children}</h3>;
 /** A plain text row. The chosen one is ink and has a tick, the rest are grey. */
-function Row({ on, tag, children, ...p }: { on: boolean; tag?: string; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+function Row({ on, children, ...p }: { on: boolean; children: ReactNode } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
   return (
     <button type="button" {...p} className={`flex min-h-9 w-full items-center gap-3 text-left text-[15px] leading-5 hover:text-ink ${on ? "font-medium text-ink" : "text-ink-2"}`}>
-      {tag && <span className="w-8 shrink-0 tabular-nums">{tag}</span>}<span className="flex-1">{children}</span>{on && <Glyph name="check" size={15} />}
+      <span className="flex-1">{children}</span>{on && <Glyph name="check" size={15} />}
     </button>
   );
 }
@@ -65,14 +71,11 @@ export function Controls({ step, sc, go, onPick }: { step: string; sc: Scenario;
         <button type="button" onClick={() => pick(FLOWS[flow].start, { ...DEFAULTS })} className="-mr-1 flex min-h-11 items-center gap-1.5 px-1 text-sm font-medium"><Glyph name="restart" size={16} />Restart</button>
       </div>
       <div role="radiogroup" aria-label="Flow" className="pb-4">
-        {(Object.keys(FLOWS) as FlowId[]).map((f) => <Row key={f} role="radio" aria-checked={f === flow} on={f === flow} tag={f.toUpperCase()} onClick={() => pick(FLOWS[f].start, { ...DEFAULTS })}>{FLOWS[f].name}</Row>)}
+        {(Object.keys(FLOWS) as FlowId[]).map((f) => <Row key={f} role="radio" aria-checked={f === flow} on={f === flow} onClick={() => pick(FLOWS[f].start, { ...DEFAULTS })}>{FLOWS[f].name}</Row>)}
       </div>
       <section className="border-t border-line pt-4 pb-4">
         <h2 className="mb-1 text-sm text-ink-2">Step</h2>
-        <ol>{steps.filter(([, s]) => !s.side).map(([id, s]) => <li key={id}><Row on={id === step} tag={s.tag} aria-current={id === step ? "step" : undefined} onClick={() => pick(id)}>{s.title}</Row></li>)}</ol>
-        {(step === "b6" || step === "b7") && (
-          <button type="button" onClick={() => pick("d0b", { ...DEFAULTS })} className="mt-2 flex min-h-11 items-center gap-2 text-left text-[15px] font-medium underline underline-offset-4">See the SMS on Rohan's phone<Glyph name="arrow" size={17} /></button>
-        )}
+        <ol>{steps.filter(([, s]) => !s.side).map(([id, s]) => <li key={id}><Row on={id === step} aria-current={id === step ? "step" : undefined} onClick={() => pick(id)}>{s.title}</Row></li>)}</ol>
       </section>
 
       {side.length > 0 && (
@@ -101,12 +104,12 @@ export function Controls({ step, sc, go, onPick }: { step: string; sc: Scenario;
           <ul>{side.map(([id, s]) => <li key={id}><Row on={id === step} aria-current={id === step ? "step" : undefined} onClick={() => pick(id)}>{s.title}</Row></li>)}</ul>
         </More>
       )}
-      <More title="More">
-        <DisplayControls />
-        <nav aria-label="Project" className="mt-4 flex flex-col text-[15px] font-medium">
-          {[["/", "Overview"], ["/blueprint", "Service blueprint"], ["/states", "All screens"]].map(([h, l]) => <Link key={h} href={h} className="flex min-h-10 items-center underline-offset-4 hover:underline">{l}</Link>)}
+      <More title="Language and text size"><DisplayControls /></More>
+      {onPick && (
+        <nav aria-label="Project" className="flex flex-col border-t border-line py-2 text-[15px] font-medium">
+          {[["/", "Back to overview"], ["/blueprint", "Service blueprint"], ["/states", "All screens"]].map(([h, l]) => <Link key={h} href={h} className="flex min-h-11 items-center underline-offset-4 hover:underline">{l}</Link>)}
         </nav>
-      </More>
+      )}
     </div>
   );
 }

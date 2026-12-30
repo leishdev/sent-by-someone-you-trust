@@ -7,8 +7,8 @@ import { Glyph } from "@/components/app/ios";
 import { spring } from "@/components/app/ui";
 import { Controls } from "@/components/Controls";
 import { PhoneStage } from "@/components/PhoneStage";
-import { APK_NOTE, DISCLAIMER } from "@/components/Site";
-import { DEFAULTS, HANDOFF, STEPS, stepHref, type Scenario } from "@/data/flows";
+import { APK_NOTE, DISCLAIMER, SiteNav } from "@/components/Site";
+import { DEFAULTS, ONWARD, STEPS, stepHref, why, type Scenario } from "@/data/flows";
 import { scenarioFromQuery, usePrefs, type Go } from "@/lib/proto";
 
 /** The /app shell. The phone stays mounted while the URL follows each step. */
@@ -27,10 +27,10 @@ export function Prototype() {
     const sync = () => { setSoft(true); put(scenarioFromQuery(location.search)); };
     sync();
     addEventListener("popstate", sync);
-    if ("serviceWorker" in navigator && process.env.NODE_ENV === "production") navigator.serviceWorker.register("/sw.js").catch(() => {});
+    // Earlier versions installed a service worker. Take it away again.
+    navigator.serviceWorker?.getRegistrations().then((all) => all.forEach((r) => r.unregister())).catch(() => {});
     return () => removeEventListener("popstate", sync);
   }, [put]);
-  useEffect(() => { try { localStorage.setItem("sbsyt-last", step); } catch { /* fine */ } }, [step]);
 
   const move = useCallback((s: string, patch: Partial<Scenario> | undefined, fade: boolean) => {
     const next = patch ? { ...now.current, ...patch } : now.current;
@@ -40,45 +40,82 @@ export function Prototype() {
   }, [put]);
   const go = useCallback<Go>((s, patch) => move(s, patch, false), [move]);
   const jump = useCallback<Go>((s, patch) => move(s, patch, true), [move]);
-  const hand = HANDOFF[step];
-  const next = hand?.next;
-  const note = hand && (
-    <>
-      <span className="mr-3">{hand.text}</span>
-      {next && <button type="button" onClick={() => jump(next.step)} className="inline-flex min-h-11 items-center gap-1.5 font-medium text-ink underline underline-offset-4">{next.label}<Glyph name="arrow" size={16} /></button>}
-    </>
+  const line = why(step, sc);
+  const on = ONWARD[step];
+  const onward = on && (
+    <button type="button" onClick={() => jump(on.step)} className="inline-flex min-h-11 items-center gap-2 font-medium text-ink underline underline-offset-4">{on.label}<Glyph name="arrow" size={16} /></button>
   );
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh bg-paper lg:grid lg:h-dvh lg:grid-cols-[1fr_340px] lg:overflow-hidden">
-        <main className="flex flex-col items-center min-[600px]:min-h-dvh min-[600px]:gap-7 min-[600px]:pt-10">
-          <div className="stage-live rise">
-            <PhoneStage><AppScreen step={step} sc={sc} go={go} soft={soft} {...prefs} /></PhoneStage>
-          </div>
-          <div className="rise-late hidden max-w-[640px] px-6 pb-3 text-center text-[13px] leading-[18px] text-ink-2 min-[600px]:block">
-            <div aria-live="polite">{hand ? <div className="-mt-3 mb-1 flex min-h-11 flex-wrap items-center justify-center text-[15px] leading-5 text-ink">{note}</div> : <p>{APK_NOTE}</p>}</div>
-            <p>{DISCLAIMER}</p>
-          </div>
-        </main>
-        <aside aria-label="Prototype controls" className="rise-late hidden bg-paper px-8 py-7 lg:block lg:h-dvh lg:overflow-y-auto">
-          <Controls step={step} sc={sc} go={jump} />
-        </aside>
+      <div className="min-h-dvh bg-paper lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
+        <header className="hidden min-[600px]:block"><SiteNav here="/app" /></header>
+        <div className="lg:flex lg:min-h-0 lg:flex-1 lg:justify-center lg:gap-4">
+          <main className="flex flex-col items-center min-[600px]:pt-6 lg:w-[480px]">
+            <div className="stage-live rise">
+              <PhoneStage><AppScreen step={step} sc={sc} go={go} soft={soft} {...prefs} /></PhoneStage>
+            </div>
+            <div className="rise-late hidden w-full max-w-[480px] px-1 pt-4 pb-3 text-center min-[600px]:block">
+              <p aria-live="polite" className="text-[15px] leading-5 text-balance text-ink">{line}</p>
+              {onward && <div className="-mb-2">{onward}</div>}
+              <p className="mt-2 text-[13px] leading-[18px] text-balance text-ink-2">{APK_NOTE} {DISCLAIMER}</p>
+            </div>
+          </main>
+          <aside aria-label="Prototype controls" className="rise-late hidden w-[300px] overflow-y-auto px-1 pt-6 pb-6 lg:block">
+            <Controls step={step} sc={sc} go={jump} />
+          </aside>
+        </div>
       </div>
 
-      {/* Phones: what happens after WhatsApp, as a card on top of the screen that is clearly not part of it */}
-      <AnimatePresence>
-        {hand && <motion.div key={step} role="status" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring(0.3)}
-          className="fixed inset-x-3 top-[calc(env(safe-area-inset-top)+104px)] z-[55] rounded-[20px] bg-paper px-4 py-3 text-[15px] leading-5 text-ink min-[600px]:hidden">{note}</motion.div>}
-      </AnimatePresence>
-
-      {/* Below 1024px the controls live behind one button. On phones it sits where the status bar would be. */}
-      <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Prototype controls"
-        className="fixed top-[env(safe-area-inset-top)] left-1/2 z-[60] grid h-12 -translate-x-1/2 place-items-center px-3 text-white outline-offset-[-4px] min-[600px]:top-3 min-[600px]:right-3 min-[600px]:left-auto min-[600px]:translate-x-0 min-[600px]:text-ink lg:hidden">
-        <span className="flex h-7 items-center gap-1.5 rounded-full bg-[#2c2c2e] pr-3 pl-2.5 text-[13px] font-medium min-[600px]:h-9 min-[600px]:bg-ink/8 min-[600px]:text-[15px]"><Glyph name="sliders" size={17} />Prototype</span>
-      </button>
-      <AnimatePresence>{open && <ControlSheet key="m" onClose={() => setOpen(false)}><Controls step={step} sc={sc} go={jump} onPick={() => setOpen(false)} /><p className="border-t border-line pt-4 text-sm text-ink-2">{DISCLAIMER}</p></ControlSheet>}</AnimatePresence>
+      {on && <Caption key={step}>{step === "a2" && <span className="mr-3">{line}</span>}{onward}</Caption>}
+      <OpenControls step={step} onClick={() => setOpen(true)} />
+      <AnimatePresence>{open && <ControlSheet key="m" onClose={() => setOpen(false)}><Controls step={step} sc={sc} go={jump} onPick={() => setOpen(false)} /><p className="border-t border-line pt-4 text-[13px] leading-[18px] text-ink-2">{DISCLAIMER}</p></ControlSheet>}</AnimatePresence>
     </MotionConfig>
+  );
+}
+
+/** Phones only: a slim bar in the site's own style. The app gets shorter by the same amount, so nothing is covered. */
+function Caption({ children }: { children: ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const ro = new ResizeObserver(() => root.style.setProperty("--cap", `${ref.current?.offsetHeight ?? 0}px`));
+    ro.observe(ref.current!);
+    return () => { ro.disconnect(); root.style.removeProperty("--cap"); };
+  }, []);
+  return <div ref={ref} role="status" className="fixed inset-x-0 bottom-0 z-[55] bg-paper px-4 pt-2 pb-[max(4px,env(safe-area-inset-bottom))] text-[13px] leading-[18px] text-ink min-[600px]:hidden">{children}</div>;
+}
+
+/** Below 1024px the controls sit behind one small round button, lower right. It moves up until it covers nothing. */
+function OpenControls({ step, onClick }: { step: string; onClick: () => void }) {
+  const [at, setAt] = useState<{ bottom: number; right: number } | null>(null);
+  useEffect(() => {
+    if (innerWidth >= 600) { setAt({ bottom: 16, right: 12 }); return; }
+    let id = 0;
+    const place = () => {
+      const w = innerWidth, h = innerHeight, S = 44, x = w - 12 - S;
+      const hits = (list: DOMRect[], left: number, top: number) => list.some((r) => r.top < top + S + 4 && r.bottom > top - 4 && r.left < left + S + 4 && r.right > left - 4);
+      const rects = (q: string) => [...document.querySelectorAll<HTMLElement>(q)].filter((e) => !e.closest("[inert], [aria-hidden=true]")).filter((e) => e.tagName === "BUTTON" || e.tagName === "A" || e.textContent).map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+      const controls = rects(".stage-live :is(button, a, [role=switch])"), text = rects(".stage-live :is(p, h1, h2, dt, dd, li, span, .t-body)").filter((r) => r.height < 200);
+      const free = (list: DOMRect[]) => {
+        for (let b = 64; b < h - 120; b += 4) if (!hits(list, x, h - b - S)) return { bottom: b, right: 12 };
+        return null;
+      };
+      // A screen full of text leaves no gap lower right: use the empty space in the top bar
+      const bar = () => { for (let r = 12; r < w - 56; r += 4) if (!hits(controls, w - r - S, 12)) return { bottom: h - 8 - S, right: r }; return null; };
+      setAt(free([...controls, ...text]) ?? bar() ?? free(controls) ?? { bottom: 64, right: 12 });
+    };
+    const soon = (ms = 450) => { clearTimeout(id); id = window.setTimeout(place, ms); };
+    const scrolled = () => soon(150);
+    setAt(null); soon();
+    addEventListener("resize", scrolled); document.addEventListener("scroll", scrolled, true);
+    return () => { clearTimeout(id); removeEventListener("resize", scrolled); document.removeEventListener("scroll", scrolled, true); };
+  }, [step]);
+  return (
+    <button type="button" onClick={onClick} aria-haspopup="dialog" aria-label="Prototype controls" style={at ?? { bottom: 64, right: 12 }}
+      className={`fixed z-[60] grid size-11 place-items-center rounded-full bg-paper text-ink transition-opacity duration-200 min-[600px]:bg-ink min-[600px]:text-white lg:hidden ${at === null ? "opacity-0" : ""}`}>
+      <Glyph name="sliders" size={20} />
+    </button>
   );
 }
 

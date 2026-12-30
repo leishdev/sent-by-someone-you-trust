@@ -5,21 +5,21 @@ import { Segments } from "@/components/Controls";
 import { Glyph } from "@/components/app/ios";
 import { COLUMNS, EVIDENCE, LANES, LAST_LINE, LINES, type Cell, type Kind, type Mode } from "@/data/blueprint";
 
-const LOOK: Record<Kind, string> = { plain: "bg-transparent", fail: "bg-stop-bg text-stop", new: "bg-go-bg text-go", type: "bg-type-bg text-type" };
+const LOOK: Record<Kind, string> = { plain: "outline-1 -outline-offset-1 outline-line", fail: "bg-stop-bg text-stop", new: "bg-go-bg text-go" };
 const LEGEND: Record<Mode, [Kind, string][]> = {
   today: [["fail", "Where it breaks"], ["plain", "What happens"]],
-  concept: [["type", "The file says what it is"], ["new", "New in this concept"], ["plain", "Works as it does today"]],
+  concept: [["new", "The four ideas that matter most"], ["plain", "Everything around them"]],
 };
 const lane = "sticky left-0 z-10 bg-paper pr-3";
 
 function CellBox({ c }: { c: Cell | null }) {
   if (!c) return <td className="p-0.5" />;
   const kind = c.kind ?? "plain";
-  const cls = `flex h-full min-h-[72px] flex-col justify-between gap-1 rounded-[10px] p-2.5 text-pretty text-[13px] leading-[18px] ${LOOK[kind]}`;
+  const cls = `flex h-full min-h-[72px] flex-col justify-between gap-1 rounded-[10px] p-3 text-pretty text-[13px] leading-[18px] ${LOOK[kind]}`;
   return (
     <td className="h-px p-0.5 align-top">
       {c.href
-        ? <Link prefetch={false} href={c.href} className={`${cls} underline-offset-2 hover:underline`}><span>{c.text}</span><Glyph name="chevron" size={13} className="self-end" /></Link>
+        ? <Link prefetch={false} href={c.href} className={`group ${cls}`}><span>{c.text}</span><Glyph name="chevron" size={13} className="self-end transition-opacity duration-150 group-hover:opacity-100 group-focus-visible:opacity-100 [@media(hover:hover)]:opacity-0" /></Link>
         : <div className={cls}>{c.text}</div>}
     </td>
   );
@@ -42,7 +42,7 @@ export function Blueprint() {
       <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between">
         <div className="w-full max-w-[360px]"><Segments hideLabel label="Blueprint version" value={mode} options={[{ id: "today", label: "Today" }, { id: "concept", label: "With the concept" }]} onChange={setMode} /></div>
         <ul className="flex flex-wrap gap-x-5 gap-y-2 text-sm">
-          {LEGEND[mode].map(([k, l]) => <li key={k} className="flex items-center gap-2"><span className={`size-4 rounded ${LOOK[k]} ${k === "plain" ? "ring-1 ring-line" : "ring-1 ring-current"}`} />{l}</li>)}
+          {LEGEND[mode].map(([k, l]) => <li key={k} className="flex items-center gap-2"><span className={`size-4 rounded ${LOOK[k]} `} />{l}</li>)}
         </ul>
       </div>
       <p aria-hidden={moved} className={`mt-4 flex items-center gap-1 text-sm text-ink-2 transition-opacity xl:hidden ${moved ? "opacity-0" : ""}`}>Scroll sideways to follow the evening<Glyph name="arrow" size={16} /></p>
@@ -71,7 +71,7 @@ export function Blueprint() {
           </tbody>
         </table>
       </div>
-      <p className="mt-6 max-w-[70ch] text-sm text-ink-2">From 16 survey responses, mostly people aged 18 to 24, and interviews with people aged 40 to 50+.</p>
+      <div className="mt-6 flex max-w-[70ch] flex-col gap-2 text-sm text-ink-2">{mode === "concept" && <p>The check runs on the phone. WhatsApp&apos;s servers can&apos;t read the file.</p>}<p>From 16 survey responses, mostly people aged 18 to 24, and interviews with people aged 40 to 50+.</p></div>
     </div>
   );
 }

@@ -3,8 +3,7 @@ import { MotionConfig } from "framer-motion";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { AppScreen } from "@/components/app/AppScreen";
-import { DisplayControls } from "@/components/Controls";
-import { DEFAULTS, STATE_GROUPS, stepHref, type StateCard } from "@/data/flows";
+import { DEFAULTS, FLOWS, STATE_GROUPS, STEPS, stepHref, type StateCard } from "@/data/flows";
 import { usePrefs } from "@/lib/proto";
 
 /** Live screens, frozen. Each one mounts only when it is near the viewport. */
@@ -19,12 +18,11 @@ function Card({ card }: { card: StateCard }) {
     return () => io.disconnect();
   }, []);
   return (
-    <Link prefetch={false} href={stepHref(card.step, card.sc)} className="group block w-[150px] min-[400px]:w-[180px]">
-      <div ref={ref} aria-hidden="true" inert className="h-[326px] w-[150px] overflow-hidden rounded-[18px] bg-line ring-1 ring-ink/15 group-hover:ring-2 group-hover:ring-ink min-[400px]:h-[391px] min-[400px]:w-[180px] min-[400px]:rounded-[22px]">
-        <div className="h-[874px] w-[402px] origin-top-left scale-[0.37313] min-[400px]:scale-[0.44776]">{near && <AppScreen step={card.step} sc={sc} still {...prefs} />}</div>
+    <Link prefetch={false} href={stepHref(card.step, card.sc)} className="group block w-[150px] min-[600px]:w-[160px]">
+      <div ref={ref} aria-hidden="true" inert className="h-[326px] w-[150px] overflow-hidden rounded-[18px] bg-black group-hover:outline-2 group-hover:outline-offset-2 group-hover:outline-ink min-[600px]:h-[348px] min-[600px]:w-[160px]">
+        <div className="h-[874px] w-[402px] origin-top-left scale-[0.37313] min-[600px]:scale-[0.39801]">{near && <AppScreen step={card.step} sc={sc} still {...prefs} />}</div>
       </div>
-      <p className="mt-3 text-sm leading-[19px] font-medium">{card.label}</p>
-      {card.edge && <p className="mt-0.5 text-sm text-ink-2">Edge state {card.edge}</p>}
+      <p className="mt-3 text-[15px] leading-5">{card.label ?? STEPS[card.step].title}</p>
     </Link>
   );
 }
@@ -32,11 +30,11 @@ function Card({ card }: { card: StateCard }) {
 export function StatesGrid() {
   return (
     <MotionConfig reducedMotion="always">
-      <div className="max-w-[400px]"><DisplayControls /></div>
       {STATE_GROUPS.map((g) => (
-        <section key={g.title} className="mt-16">
-          <h2 className="border-t border-line pt-5 text-2xl font-semibold tracking-[-0.02em]">{g.title}</h2>
-          <ul className="mt-6 grid grid-cols-[repeat(auto-fill,150px)] justify-between gap-x-4 gap-y-10 min-[400px]:grid-cols-[repeat(auto-fill,180px)] sm:justify-start sm:gap-x-8">
+        <section key={g.flow} className="mt-16">
+          <h2 className="border-t border-line pt-6 text-[22px] leading-7 font-semibold tracking-[-0.02em]">{FLOWS[g.flow].name}</h2>
+          <p className="mt-1 text-[17px] leading-6 text-ink-2">{FLOWS[g.flow].line}</p>
+          <ul className="mt-8 grid grid-cols-[repeat(auto-fill,150px)] justify-between gap-x-4 gap-y-12 min-[600px]:grid-cols-[repeat(auto-fill,160px)] min-[600px]:justify-start min-[600px]:gap-x-8">
             {g.cards.map((c, i) => <li key={i}><Card card={c} /></li>)}
           </ul>
         </section>

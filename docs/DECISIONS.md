@@ -31,3 +31,7 @@
 - **Sheets have a close button as well as the grabber,** for people who don't know they can drag.
 - **Tab bar says "You", not "Settings".** WhatsApp changed it in March 2026.
 - **One blurred layer,** behind the chat's top bar. The other glass parts are solid enough to read without it.
+
+## Fixes and polish (31 December 2026)
+- **WhatsApp does warn about app files today.** Meta says so: https://engineering.fb.com/2026/01/27/security/rust-at-scale-security-whatsapp/. The "no warning" line was wrong and is gone everywhere. The concept's claim is now narrower: a general warning doesn't say what the file isn't, or suggest calling the sender.
+- **The real warning isn't drawn.** Meta doesn't show it, so Flow A only describes it until there is a screenshot from an Android phone.

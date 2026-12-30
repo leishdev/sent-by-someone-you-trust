@@ -83,7 +83,7 @@ export const flowOf = (step: string): FlowId => STEPS[step].flow;
 
 /** Where WhatsApp hands over to Android. Said beside the phone, because an iPhone can't show it. */
 export const HANDOFF: Record<string, { text: string; next?: { label: string; step: string } }> = {
-  a2: { text: "On Android, the install screen opens next, with no warning.", next: { label: "See the concept", step: "b1" } },
+  a2: { text: "On Android, a general warning may appear. It doesn't say this isn't an invitation, or suggest checking with Rohan.", next: { label: "See the concept", step: "b1" } },
   "b-handoff": { text: "On Android, the install screen opens next. Play Protect may still block the app." },
 };
 
@@ -115,7 +115,7 @@ export const STATE_GROUPS: { title: string; flow: FlowId; cards: StateCard[] }[]
     { step: "b7", label: "B7 Back in the chat" },
   ] },
   { title: "Recipient edge states", flow: "b", cards: [
-    { step: "b1", label: "Photo, PDF and video: no warning", edge: 1, sc: { file: "safe" } },
+    { step: "b1", label: "Photo, PDF and video: nothing changes", edge: 1, sc: { file: "safe" } },
     { step: "b1", label: "ZIP file", edge: 2, sc: { file: "zip" } },
     { step: "b1", label: "RAR file", edge: 2, sc: { file: "rar" } },
     { step: "b1", label: "ISO file", edge: 2, sc: { file: "iso" } },

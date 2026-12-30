@@ -18,7 +18,7 @@ test("A: today", async ({ page }) => {
   await page.goto("/app/a/a1");
   await tap(page, /Wedding Invitation\.apk/); await at(page, "a2");
   await expect(phone(page)).toContainText("Opened outside WhatsApp");
-  await expect(page.getByRole("main")).toContainText("On Android, the install screen opens next, with no warning.");
+  await expect(page.getByRole("main")).toContainText("On Android, a general warning may appear.");
   await page.getByRole("button", { name: "See the concept" }).click(); await at(page, "b1");
 });
 
@@ -124,7 +124,7 @@ test("D: hacked sender to secure", async ({ page }) => {
   await phone(page).getByRole("checkbox", { name: "Papa" }).click(); await tap(page, "Send to 37"); await at(page, "d4");
   await tap(page, "Start the first-hour steps"); await at(page, "c1");
   await page.goto("/app/c/c3?who=rohan"); await tap(page, "Back to securing your account"); await at(page, "d5");
-  await expect(phone(page)).toContainText("Your account is secure again");
+  await expect(phone(page)).toContainText("Your WhatsApp is back under your control");
 });
 test("D: SMS link, yes branch", async ({ page }) => {
   await page.goto("/app/d/d0b"); await tap(page, "Secure your WhatsApp"); await at(page, "d1");

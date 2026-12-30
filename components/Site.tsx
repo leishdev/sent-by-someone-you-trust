@@ -1,6 +1,6 @@
 import Link from "next/link";
 export const DISCLAIMER = "Unofficial concept by Leishemba Kanglei. Not affiliated with WhatsApp, Meta or Apple.";
-export const APK_NOTE = "Shown on iPhone. The scam file itself only runs on Android.";
+export const APK_NOTE = "Shown on iPhone. This scam file only runs on Android.";
 export const FIGMA = "https://www.figma.com/design/CN6E7ZYJO1IU2CcrNT6QIH";
 export const SITE = "https://safety-feature.vercel.app";
 

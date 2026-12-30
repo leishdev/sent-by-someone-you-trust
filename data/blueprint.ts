@@ -12,7 +12,7 @@ export const LANES: Lane[] = [
     today: [
       { text: "Sees an invitation from his son", href: go("a1") },
       { text: "Opens it. He trusts the sender", kind: "fail", href: go("a2") },
-      { text: "Nothing asks him to check", kind: "fail", href: go("a1") },
+      { text: "No one suggests checking with Rohan", kind: "fail", href: go("a1") },
       null,
       null,
       { text: "Installs it and doesn't know what it does", kind: "fail", href: go("a2") },
@@ -55,12 +55,12 @@ export const LANES: Lane[] = [
       { text: "Gets the steps by SMS", kind: "new", href: go("d0b") },
       { text: "Tells all 38 chats at once", kind: "new", href: go("d3") }, null,
       { text: "Starts the same five steps", kind: "new", href: go("d4") },
-      { text: "Account secure, sending back on", kind: "new", href: go("d5") },
+      { text: "WhatsApp back under his control", kind: "new", href: go("d5") },
     ] } },
   { name: "WhatsApp", note: "Backstage", cells: {
     today: [
       { text: "Delivers it. Scam Alert skips saved contacts", kind: "fail", href: go("a1") },
-      { text: "Hands the file to Android" }, null, null,
+      { text: "May show a general warning, then hands the file to Android" }, null, null,
       { text: "Keeps sending from the hacked account", kind: "fail" }, null, null, null,
     ],
     concept: [

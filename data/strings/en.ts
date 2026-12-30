@@ -106,7 +106,7 @@ export const en = {
   sending: "Sending",
   sendFail: "The warnings weren't sent. Your messages are saved.",
   b6Title: "Warnings sent",
-  b6Body: "24 people in Family ❤️ and Rohan know.",
+  b6Body: "Sent to 24 people in Family ❤️ and to Rohan.",
   backToChat: "Back to chat",
 
   // C
@@ -237,8 +237,8 @@ export const en = {
   d4Btn: "Start the first-hour steps",
   d4Filled: "Your details are already filled in.",
   d4Skip: "I've already called my bank",
-  d5Title: "Your account is secure again",
-  d5Body: "Sending is back on.",
+  d5Title: "Your WhatsApp is back under your control",
+  d5Body: "Watch your bank messages for a few days.",
   d5S1: "Unknown device logged out",
   d5S1Alt: "Linked devices checked",
   d5S4: "People told not to open the file",

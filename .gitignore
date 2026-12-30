@@ -6,7 +6,7 @@ next-env.d.ts
 test-results
 playwright-report
 .env*
-review/lh-*.json
 
-.vercel
-.env*
+# Private: real chats and side-by-side comparisons
+/reference/
+/review/

@@ -33,6 +33,5 @@ Add `?lang=hi`, `?theme=dark` or `?size=130` to any `/app` or `/states` link. Ed
 - `tests/` click-through tests, accessibility, touch targets and clipping
 - `docs/DECISIONS.md` decisions and open questions
 - `docs/TRANSLATIONS.md` the Hindi and Kannada still need a native speaker
-- `review/` screenshots and critiques
 
 Icons are Material Symbols Rounded (Apache 2.0). Fonts are Roboto, Geist, Instrument Serif and Noto Sans (SIL Open Font Licence).

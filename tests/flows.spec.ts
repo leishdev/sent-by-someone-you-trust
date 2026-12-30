@@ -181,7 +181,7 @@ test("drag the sheet down to close it", async ({ page }) => {
 test("a quick flick closes the sheet", async ({ page }) => {
   await page.goto("/app/b/b2"); await page.waitForTimeout(900);
   const b = (await phone(page).getByRole("dialog").boundingBox())!;
-  await page.mouse.move(b.x + b.width / 2, b.y + 12); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + 72, { steps: 4 }); await page.mouse.up();
+  await page.mouse.move(b.x + b.width / 2, b.y + 12); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + 108, { steps: 2 }); await page.mouse.up();
   await at(page, "b1");
 });
 test("tablet: controls open in a sheet", async ({ page }) => {

@@ -2,7 +2,7 @@ import Link from "next/link";
 export const DISCLAIMER = "Unofficial concept by Leishemba Kanglei. Not affiliated with WhatsApp, Meta or Apple.";
 export const APK_NOTE = "Shown on iPhone. The scam file itself only runs on Android.";
 export const FIGMA = "https://www.figma.com/design/CN6E7ZYJO1IU2CcrNT6QIH";
-export const SITE = "https://sent-by-someone-you-trust.vercel.app";
+export const SITE = "https://safety-feature.vercel.app";
 
 const link = "flex min-h-12 items-center px-3 text-ink-2 hover:text-ink aria-[current=page]:text-ink";
 export function SiteNav({ here }: { here?: string }) {

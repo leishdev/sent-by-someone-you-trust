@@ -2,7 +2,7 @@
 
 A working prototype for a UX case study by Leishemba Kanglei. It is about what happens when a hacked relative sends a dangerous file on WhatsApp, and what the phone could do at that moment.
 
-**Live:** https://sent-by-someone-you-trust.vercel.app
+**Live:** https://safety-feature.vercel.app
 **First flows in Figma:** https://www.figma.com/design/CN6E7ZYJO1IU2CcrNT6QIH
 
 Unofficial concept by Leishemba Kanglei. Not affiliated with WhatsApp, Meta or Apple. It never places a call or sends a message, and it contains no app files.

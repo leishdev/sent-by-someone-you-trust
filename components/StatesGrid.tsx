@@ -35,7 +35,7 @@ export function StatesGrid() {
       <div className="max-w-[400px]"><DisplayControls /></div>
       {STATE_GROUPS.map((g) => (
         <section key={g.title} className="mt-16">
-          <h2 className="border-t border-ink pt-4 text-2xl font-medium tracking-[-0.02em]">{g.title}</h2>
+          <h2 className="border-t border-line pt-5 text-2xl font-semibold tracking-[-0.02em]">{g.title}</h2>
           <ul className="mt-6 grid grid-cols-[repeat(auto-fill,150px)] justify-between gap-x-4 gap-y-10 min-[400px]:grid-cols-[repeat(auto-fill,180px)] sm:justify-start sm:gap-x-8">
             {g.cards.map((c, i) => <li key={i}><Card card={c} /></li>)}
           </ul>

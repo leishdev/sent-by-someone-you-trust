@@ -7,7 +7,6 @@ export interface Scenario {
   call: "answers" | "missed";
   net: "online" | "offline";
   send: "ok" | "fail";
-  protect: "blocks" | "misses";
   help: "ok" | "fail";
   timer: "normal" | "over";
   devices: "unknown" | "normal";
@@ -19,7 +18,7 @@ export interface Scenario {
   entry: "d4" | "stuck";
 }
 export const DEFAULTS: Scenario = {
-  file: "apk", chat: "rohan", call: "answers", net: "online", send: "ok", protect: "blocks",
+  file: "apk", chat: "rohan", call: "answers", net: "online", send: "ok",
   help: "ok", timer: "normal", devices: "unknown", uninstall: "ok", who: "papa", via: "call", asked: "no", entry: "d4",
 };
 
@@ -34,7 +33,7 @@ export const FLOWS: Record<FlowId, { name: string; line: string; start: string }
 export interface StepInfo { flow: FlowId; tag?: string; title: string; side?: boolean; time: string }
 export const STEPS: Record<string, StepInfo> = {
   a1: { flow: "a", tag: "A1", title: "The file arrives", time: "8:02" },
-  a2: { flow: "a", tag: "A2", title: "Android asks to install", time: "8:03" },
+  a2: { flow: "a", tag: "A2", title: "Android takes over", time: "8:03" },
 
   b1: { flow: "b", tag: "B1", title: "File type comes first", time: "8:02" },
   b2: { flow: "b", tag: "B2", title: "Check sheet", time: "8:03" },
@@ -49,8 +48,7 @@ export const STEPS: Record<string, StepInfo> = {
   "b-yes": { flow: "b", title: "Rohan did send it", side: true, time: "8:05" },
   "b-offline": { flow: "b", title: "You're offline", side: true, time: "8:03" },
   "b-wait": { flow: "b", title: "Open anyway, with a wait", side: true, time: "8:05" },
-  "b-install": { flow: "b", title: "Install screen with reminder", side: true, time: "8:05" },
-  "b-blocked": { flow: "b", title: "Play Protect blocks it", side: true, time: "8:05" },
+  "b-handoff": { flow: "b", title: "Opened anyway", side: true, time: "8:05" },
   "b-failed": { flow: "b", title: "Warnings didn't send", side: true, time: "8:06" },
 
   c0: { flow: "c", tag: "C0", title: "Way in from Settings", time: "8:15" },
@@ -60,7 +58,6 @@ export const STEPS: Record<string, StepInfo> = {
   c2b: { flow: "c", title: "3 of 5 done", side: true, time: "8:29" },
   c2c: { flow: "c", title: "4 of 5 done", side: true, time: "8:32" },
   c3: { flow: "c", tag: "C3", title: "All done", time: "8:37" },
-  "c-net": { flow: "c", title: "Turn off the internet", side: true, time: "8:16" },
   "c-bank": { flow: "c", title: "Calling the bank", side: true, time: "8:18" },
   "c-1930": { flow: "c", title: "Calling 1930", side: true, time: "8:28" },
   "c-nobank": { flow: "c", title: "Bank call didn't connect", side: true, time: "8:18" },
@@ -72,7 +69,6 @@ export const STEPS: Record<string, StepInfo> = {
   d2: { flow: "d", tag: "D2", title: "Secure your account", time: "8:04" },
   "d-devices": { flow: "d", title: "Linked devices", side: true, time: "8:05" },
   d2b: { flow: "d", title: "1 of 3 done", side: true, time: "8:05" },
-  "d-app": { flow: "d", title: "Remove the app", side: true, time: "8:05" },
   "d-stuck": { flow: "d", title: "The app won't uninstall", side: true, time: "8:06" },
   d2c: { flow: "d", title: "2 of 3 done", side: true, time: "8:06" },
   "d-pin": { flow: "d", title: "Two-step PIN", side: true, time: "8:06" },
@@ -85,18 +81,23 @@ export const STEPS: Record<string, StepInfo> = {
 };
 export const flowOf = (step: string): FlowId => STEPS[step].flow;
 
+/** Where WhatsApp hands over to Android. Said beside the phone, because an iPhone can't show it. */
+export const HANDOFF: Record<string, { text: string; next?: { label: string; step: string } }> = {
+  a2: { text: "On Android, the install screen opens next, with no warning.", next: { label: "See the concept", step: "b1" } },
+  "b-handoff": { text: "On Android, the install screen opens next. Play Protect may still block the app." },
+};
+
 /** Scenario switches in the prototype controls. Turning one on jumps to where it shows. */
 export interface Toggle { flow: FlowId; key: keyof Scenario; on: string; label: string; jump: string }
 export const TOGGLES: Toggle[] = [
   { flow: "b", key: "chat", on: "family", label: "File arrives in the family group", jump: "b2" },
   { flow: "b", key: "call", on: "missed", label: "Rohan doesn't pick up", jump: "b3" },
   { flow: "b", key: "net", on: "offline", label: "Papa is offline", jump: "b-offline" },
-  { flow: "b", key: "protect", on: "misses", label: "Play Protect misses the app", jump: "b-install" },
   { flow: "b", key: "send", on: "fail", label: "Warnings fail to send", jump: "b5" },
   { flow: "c", key: "help", on: "fail", label: "Calls don't connect", jump: "c1b" },
   { flow: "c", key: "timer", on: "over", label: "More than an hour has passed", jump: "c2" },
   { flow: "d", key: "devices", on: "normal", label: "Linked devices look normal", jump: "d-devices" },
-  { flow: "d", key: "uninstall", on: "fail", label: "The app won't uninstall", jump: "d-app" },
+  { flow: "d", key: "uninstall", on: "fail", label: "The app won't uninstall", jump: "d-stuck" },
 ];
 export const FILES: { id: FileKind; label: string }[] = [
   { id: "apk", label: "App" }, { id: "zip", label: "ZIP" }, { id: "rar", label: "RAR" }, { id: "iso", label: "ISO" }, { id: "safe", label: "Photo, PDF, video" },
@@ -106,7 +107,7 @@ export const FILES: { id: FileKind; label: string }[] = [
 export interface StateCard { step: string; label: string; edge?: number; sc?: Partial<Scenario> }
 export const STATE_GROUPS: { title: string; flow: FlowId; cards: StateCard[] }[] = [
   { title: "Today", flow: "a", cards: [
-    { step: "a1", label: "A1 The file arrives" }, { step: "a2", label: "A2 Android asks to install" },
+    { step: "a1", label: "A1 The file arrives" }, { step: "a2", label: "A2 Android takes over" },
   ] },
   { title: "Check with them first", flow: "b", cards: [
     { step: "b1", label: "B1 File type comes first" }, { step: "b2", label: "B2 Check sheet" }, { step: "b3", label: "B3 Call Rohan" },
@@ -127,12 +128,11 @@ export const STATE_GROUPS: { title: string; flow: FlowId; cards: StateCard[] }[]
     { step: "b-reply", label: "Rohan replies", edge: 6 },
     { step: "b-yes", label: "Rohan did send it", edge: 7 },
     { step: "b-wait", label: "Open anyway, with a wait", edge: 8 },
-    { step: "b-install", label: "Install screen with reminder", edge: 8 },
-    { step: "b-blocked", label: "Play Protect blocks it", edge: 8 },
+    { step: "b-handoff", label: "Opened anyway", edge: 8 },
     { step: "b-failed", label: "Warnings didn't send", edge: 9 },
   ] },
   { title: "I opened it", flow: "c", cards: [
-    { step: "c0", label: "C0 Way in from Settings" }, { step: "c1", label: "C1 Act now" }, { step: "c-net", label: "Turn off the internet" },
+    { step: "c0", label: "C0 Way in from Settings" }, { step: "c1", label: "C1 Act now" },
     { step: "c1b", label: "1 of 5 done" }, { step: "c-bank", label: "Calling the bank" }, { step: "c2", label: "C2 2 of 5 done" },
     { step: "c-1930", label: "Calling 1930" }, { step: "c2b", label: "3 of 5 done" }, { step: "c2c", label: "4 of 5 done" }, { step: "c3", label: "C3 All done" },
   ] },
@@ -144,7 +144,7 @@ export const STATE_GROUPS: { title: string; flow: FlowId; cards: StateCard[] }[]
   { title: "The hacked sender", flow: "d", cards: [
     { step: "d0a", label: "D0a Sending is paused" }, { step: "d0b", label: "D0b SMS from Papa" }, { step: "d1", label: "D1 Was this you?" },
     { step: "d2", label: "D2 Secure your account" }, { step: "d-devices", label: "Linked devices" }, { step: "d2b", label: "1 of 3 done" },
-    { step: "d-app", label: "Remove the app" }, { step: "d2c", label: "2 of 3 done" }, { step: "d-pin", label: "Two-step PIN" },
+    { step: "d2c", label: "2 of 3 done" }, { step: "d-pin", label: "Two-step PIN" },
     { step: "d3", label: "D3 Tell people" }, { step: "d-choose", label: "Choose chats" }, { step: "d4", label: "D4 Protect your money" },
     { step: "d5", label: "D5 Secure again" }, { step: "d-yes", label: "Yes, I sent it" },
   ] },

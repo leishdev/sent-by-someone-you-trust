@@ -23,3 +23,11 @@
 - **Light mode is removed.** Only dark is being matched to a reference.
 - **The metal frame and the fade behind the glass bars use gradients.** The page and the app UI do not.
 - **The phone leaves about 100px below it, not 40,** to fit the two lines of text under it without scrolling.
+- **No Android system screens inside the iPhone.** Install unknown apps, Play Protect, internet settings and App info are gone. A2 and "Opened anyway" end in WhatsApp, and a line beside the phone says what Android does next.
+- **Turning off the internet and removing the app are written instructions** with an "I've done it" button, because an iPhone frame can't show Android settings.
+- **"Play Protect misses the app" is no longer a scenario.** It only changed a screen that is gone. The blueprint still covers it.
+- **"Already opened it? Get help now" also shows on the file after someone opens it anyway.** That is when they need it.
+- **The SMS from Papa (D0b) is the one screen that is neither WhatsApp nor a call.** Rohan's account is hacked, so the message has to come another way.
+- **Sheets have a close button as well as the grabber,** for people who don't know they can drag.
+- **Tab bar says "You", not "Settings".** WhatsApp changed it in March 2026.
+- **One blurred layer,** behind the chat's top bar. The other glass parts are solid enough to read without it.

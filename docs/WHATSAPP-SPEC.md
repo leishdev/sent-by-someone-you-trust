@@ -5,6 +5,8 @@ Points at 402 x 874 (iPhone 17). Measured from published images, not from an iPh
 1. **Dark chat, Liquid Glass:** WABetaInfo, June 2026, `whatsapp-is-rolling-out-liquid-glass-for-the-chat-interface-on-ios`. The main reference. The phone in it is 430pt wide (its Dynamic Island measures 125pt).
 2. **Message bar with camera and mic:** WABetaInfo, September 2026, `whatsapp-is-widely-rolling-out-the-full-liquid-glass-experience`.
 3. **File bubble, incoming bubble colour, app green:** Leishemba's own WhatsApp on Android, December 2026. Private, not in the repo.
+4. **Tab bar, dark sheet, keyboard:** WABetaInfo, September 2025, `liquid-glass-interface-for-whatsapp-on-ios-26-is-under-development-for-a-modern-design-update`.
+5. **Chats header and rows, dark:** 9to5Mac, May 2026, `whatsapp-finally-starts-rolling-out-liquid-glass-more-broadly-on-ios`.
 
 The images are not copied into the repo or shown on the site.
 
@@ -40,5 +42,14 @@ Source 1 stores iPhone colours in Display P3 without a profile. Proof: its send 
 
 The bubble text in source 1 is about 14.5pt, so that phone uses a smaller text setting. The prototype uses the iOS default of 17.
 
-## Not seen yet, so still a guess
-A photo bubble, a read (blue) tick and a file bubble on an iPhone. The file bubble copies the Android layout.
+## Chats list, sheet and keyboard
+| Part | Measured | Used |
+|---|---|---|
+| Round header buttons, side margin, gap | 44 / 20 / 12 | same |
+| Avatar, text start | 56 / 88 | 56 / 88 |
+| Tab bar | 60 high, 18 from sides and bottom | same |
+| Selected tab | lighter pill, filled icon | same |
+| Number keys | `#434343`, 6 apart, radius about 9 | `#434346`, 6, 9 |
+
+## Not seen on an iPhone, so still a guess
+Photo and file bubbles, read (blue) ticks, linked devices, two-step PIN, the privacy page and WhatsApp's alerts. These use standard iOS parts: grouped lists, alerts and sheets. The check sheet and both checklists are new, so there is nothing to match.

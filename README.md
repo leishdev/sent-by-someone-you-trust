@@ -5,7 +5,7 @@ A working prototype for a UX case study by Leishemba Kanglei. It is about what h
 **Live:** https://sent-by-someone-you-trust.vercel.app
 **First flows in Figma:** https://www.figma.com/design/CN6E7ZYJO1IU2CcrNT6QIH
 
-Unofficial concept by Leishemba Kanglei. Not affiliated with WhatsApp, Meta or Google. It never places a call or sends a message, and it contains no app files.
+Unofficial concept by Leishemba Kanglei. Not affiliated with WhatsApp, Meta or Apple. It never places a call or sends a message, and it contains no app files.
 
 ## Run it
 ```
@@ -18,20 +18,21 @@ npx next start -p 4391
 ## Routes
 | Route | What it is |
 |---|---|
-| `/` | Overview, with Flow B running in the 3D phone |
-| `/app/[flow]/[step]` | The prototype. Full screen on phones, in a frame with controls on larger screens |
+| `/` | Overview, with Flow B running in the phone |
+| `/app/[flow]/[step]` | The prototype. Full screen on phones, in an iPhone 17 frame on larger screens |
 | `/blueprint` | Service blueprint: today, and with the concept |
 | `/states` | Every screen and edge state |
 
 Flows: `a` today, `b` check with them first, `c` I opened it, `d` the hacked sender.
-Add `?lang=hi`, `?theme=dark` or `?size=130` to any `/app` or `/states` link. Edge states have links too, for example `/app/b/b2?chat=family`.
+Add `?lang=hi` or `?size=130` to any `/app` or `/states` link. Edge states have links too, for example `/app/b/b2?chat=family`.
 
 ## Where things are
 - `data/` cast, flow list, blueprint and strings (`en`, `hi`, `kn`)
 - `components/app/` the phone screens
-- `components/PhoneStage.tsx` the 3D phone
+- `components/PhoneStage.tsx` the iPhone frame, in CSS
 - `tests/` click-through tests, accessibility, touch targets and clipping
+- `docs/WHATSAPP-SPEC.md` measurements of WhatsApp for iPhone, and where they came from
 - `docs/DECISIONS.md` decisions and open questions
 - `docs/TRANSLATIONS.md` the Hindi and Kannada still need a native speaker
 
-Icons are Material Symbols Rounded (Apache 2.0). Fonts are Roboto, Geist, Instrument Serif and Noto Sans (SIL Open Font Licence).
+Icons are drawn for this project, except the phone handset, which is from Feather (MIT). Fonts are Inter and Noto Sans (SIL Open Font Licence); Apple devices use their own system font.

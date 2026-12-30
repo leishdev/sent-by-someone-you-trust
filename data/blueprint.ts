@@ -79,9 +79,9 @@ export const LANES: Lane[] = [
     ],
     concept: [
       null, null, { text: "Places a normal phone call", href: go("b3") }, null, null,
-      { text: "Installer and Play Protect still apply", href: go("b-blocked") },
-      { text: "Turns off the internet. Calls still work", href: go("c-net") },
-      { text: "Removes the app", href: go("d-app") },
+      { text: "Installer and Play Protect still apply", href: go("b-handoff") },
+      { text: "Turns off the internet. Calls still work", href: go("c1") },
+      { text: "Removes the app", href: go("d2b") },
     ] } },
   { name: "Bank", cells: {
     today: [null, null, null, null, null, { text: "Sees a correct OTP" }, { text: "Only acts once it is called", kind: "fail" }, { text: "Looks into it after the money is gone" }],

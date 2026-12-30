@@ -1,25 +1,22 @@
 "use client";
-import { AnimatePresence, motion, useIsPresent } from "framer-motion";
+import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Variants } from "framer-motion";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { STEPS, type Scenario } from "@/data/flows";
 import { EnvCtx, makeF, STRINGS, useEnv, type Env, type Go, type Prefs } from "@/lib/proto";
 import { AskSheet, CheckSheet, MissedSheet, OfflineSheet, SmsSheet, WaitSheet, YesSheet } from "./BSheets";
 import { SentScreen, WarnScreen } from "./BScreens";
-import { FirstHour, NetSheet, PrivacyScreen } from "./CScreens";
+import { FirstHour, PrivacyScreen } from "./CScreens";
 import { ChatScreen } from "./Chat";
 import { ChatListScreen, ChooseScreen, DevicesScreen, MoneyScreen, PinScreen, SecureDone, SecureScreen, SmsThread, TellScreen, WasThisYou, YesISent } from "./DScreens";
-import { AppInfoScreen, CallScreen, InstallScreen } from "./System";
+import { CallScreen } from "./Call";
 import { StatusIcons } from "./ios";
-import { EASE, Scrim } from "./ui";
+import { Scrim, spring } from "./ui";
 
 const noop = () => {};
 
 /** Which full screen sits underneath each step. Steps that share a key don't re-animate. */
 const BASE: Record<string, [string, () => ReactNode]> = {
   chat: ["chat", () => <ChatScreen />],
-  a2: ["a2", () => <InstallScreen />],
-  "b-install": ["install", () => <InstallScreen />],
-  "b-blocked": ["install", () => <InstallScreen />],
   b3: ["b3", () => <CallScreen to="rohan" />],
   b5: ["warn", () => <WarnScreen />],
   "b-failed": ["warn", () => <WarnScreen />],
@@ -32,7 +29,6 @@ const BASE: Record<string, [string, () => ReactNode]> = {
   d0b: ["d0b", () => <SmsThread />],
   d1: ["d1", () => <WasThisYou />],
   "d-devices": ["d-devices", () => <DevicesScreen />],
-  "d-app": ["d-app", () => <AppInfoScreen />],
   "d-pin": ["d-pin", () => <PinScreen />],
   d3: ["d3", () => <TellScreen />],
   "d-choose": ["d-choose", () => <ChooseScreen />],
@@ -49,7 +45,6 @@ const base = (s: string) => {
 const SHEETS: Record<string, [string, () => ReactNode]> = {
   b2: ["b2", () => <CheckSheet />], b4: ["b4", () => <AskSheet />], "b-missed": ["missed", () => <MissedSheet />], "b-offline": ["off", () => <OfflineSheet />],
   "b-sms": ["sms", () => <SmsSheet />], "b-reply": ["sms", () => <SmsSheet />], "b-yes": ["yes", () => <YesSheet />], "b-wait": ["wait", () => <WaitSheet />],
-  "c-net": ["net", () => <NetSheet />],
 };
 /** A screen on its way out keeps showing what it last showed, and can no longer navigate. */
 function Freeze({ children }: { children: ReactNode }) {
@@ -61,7 +56,16 @@ function Freeze({ children }: { children: ReactNode }) {
   return <EnvCtx.Provider value={value}>{children}</EnvCtx.Provider>;
 }
 
-const CLOSE_TO: Record<string, string> = { "c-net": "c1" };
+/* iOS push: the new screen comes from the right, the old one moves 30% left and dims. Calls and jumps from the controls cross-fade. */
+type Nav = { back: boolean; fade: boolean };
+const PUSH: Variants = {
+  enter: ({ back, fade }: Nav) => (fade ? { opacity: 0, x: 0 } : back ? { opacity: 0.6, x: "-30%" } : { opacity: 1, x: "100%" }),
+  show: ({ fade }: Nav) => ({ opacity: 1, x: 0, transition: fade ? { duration: 0.2 } : spring(0.35) }),
+  leave: ({ back, fade }: Nav) => (fade ? { opacity: 0, transition: { duration: 0.2 } } : { ...(back ? { x: "100%", zIndex: 5 } : { x: "-30%", opacity: 0.6 }), transition: { ...spring(0.35), zIndex: { duration: 0 } } }),
+};
+const ORDER = Object.keys(STEPS);
+const isCall = (k: string) => k === "b3" || k === "c-bank" || k === "c-1930";
+const ROOTS = ["chat", "d-chats"];
 
 function StatusBar({ time, offline }: { time: string; offline: boolean }) {
   return (
@@ -72,9 +76,9 @@ function StatusBar({ time, offline }: { time: string; offline: boolean }) {
   );
 }
 
-interface Props extends Prefs { step: string; sc: Scenario; still?: boolean; go?: Go }
+interface Props extends Prefs { step: string; sc: Scenario; still?: boolean; soft?: boolean; go?: Go }
 
-export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, still = false, go = noop }: Props) {
+export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, still = false, soft = false, go = noop }: Props) {
   const root = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState<{ id: number; m: string } | null>(null);
   const toast = useCallback((m: string) => setNote({ id: Date.now(), m }), []);
@@ -91,6 +95,12 @@ export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, 
 
   const [key, Screen] = base(step);
   const sheet = SHEETS[step];
+  const calm = useReducedMotion();
+  const [nav, setNav] = useState<Nav & { step: string }>({ step, back: false, fade: true });
+  if (nav.step !== step) {
+    const from = base(nav.step)[0];
+    setNav({ step, back: from !== key && (ROOTS.includes(key) || ORDER.indexOf(step) < ORDER.indexOf(nav.step)), fade: soft || !!calm || isCall(key) || isCall(from) });
+  }
 
   // When a screen or sheet that held focus goes away, move focus to what is showing now.
   const last = useRef(step);
@@ -108,22 +118,22 @@ export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, 
   return (
     <EnvCtx.Provider value={env}>
       <div ref={root} onFocus={(e) => { e.currentTarget.dataset.used = "1"; }} lang={lang} data-theme={theme} data-size={size} className="screen app">
-        <AnimatePresence initial={false}>
+        <AnimatePresence initial={false} custom={nav}>
           <motion.div key={key} data-base tabIndex={-1} inert={!!sheet} className="absolute inset-0"
-            initial={{ opacity: 0, x: 24 }} animate={{ opacity: 1, x: 0, transition: { duration: 0.24, ease: EASE } }} exit={{ opacity: 0, transition: { duration: 0.12 } }}>
+            custom={nav} variants={PUSH} initial="enter" animate="show" exit="leave">
             <Freeze>{Screen()}</Freeze>
           </motion.div>
         </AnimatePresence>
         <StatusBar time={STEPS[step].time} offline={offline} />
         <AnimatePresence initial={false}>
-          {sheet && <Scrim key="scrim" onClick={() => go(CLOSE_TO[step] ?? "b1")} />}
+          {sheet && <Scrim key="scrim" onClick={() => go("b1")} />}
           {sheet && <div key={sheet[0]} className="contents"><Freeze>{sheet[1]()}</Freeze></div>}
         </AnimatePresence>
-        <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-4 bottom-[calc(var(--nb)+16px)] z-40">
+        <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-4 bottom-[calc(var(--nb)+60px)] z-40">
           <AnimatePresence>
             {note && (
-              <motion.p key={note.id} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}
-                className="t-body rounded-lg bg-[#2b3438] px-4 py-3 text-white shadow-[0_2px_8px_rgb(0_0_0/0.24)]">{note.m}</motion.p>
+              <motion.p key={note.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring(0.25)}
+                className="t-sub mx-auto w-fit rounded-[22px] bg-[#38383b] px-4 py-[11px] text-center text-white">{note.m}</motion.p>
             )}
           </AnimatePresence>
         </div>

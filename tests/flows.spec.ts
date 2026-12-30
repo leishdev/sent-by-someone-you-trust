@@ -11,14 +11,15 @@ test.afterEach(() => expect(errors).toEqual([]));
 const phone = (p: Page) => p.locator(".screen");
 const tap = (p: Page, name: string | RegExp) => phone(p).getByRole("button", { name }).last().click();
 const at = (p: Page, step: string) => expect(p).toHaveURL(new RegExp(`/${step}(\\?|$)`));
-const what = (p: Page, name: string) => p.getByRole("complementary").getByRole("switch", { name }).click();
+const more = async (p: Page, name: string) => { const b = p.getByRole("complementary").getByRole("button", { name, exact: true }); if (await b.getAttribute("aria-expanded") === "false") await b.click(); };
+const what = async (p: Page, name: string) => { await more(p, "Scenarios"); await p.getByRole("complementary").getByRole("switch", { name }).click(); };
 
 test("A: today", async ({ page }) => {
   await page.goto("/app/a/a1");
   await tap(page, /Wedding Invitation\.apk/); await at(page, "a2");
-  await expect(phone(page)).toContainText("No warning. The file came from a saved contact.");
-  await phone(page).getByRole("switch").click(); await tap(page, "Install");
-  await tap(page, "See the concept"); await at(page, "b1");
+  await expect(phone(page)).toContainText("Opened outside WhatsApp");
+  await expect(page.getByRole("main")).toContainText("On Android, the install screen opens next, with no warning.");
+  await page.getByRole("button", { name: "See the concept" }).click(); await at(page, "b1");
 });
 
 test("B: call, not him, warn, done", async ({ page }) => {
@@ -54,20 +55,15 @@ test("B: yes, then a photo instead", async ({ page }) => {
   await expect(phone(page)).toContainText("Please send the invitation as a photo or PDF");
 });
 
-test("B: open anyway waits 10 s, Play Protect blocks", async ({ page }) => {
+test("B: open anyway waits 10 s, then hands over", async ({ page }) => {
   await page.goto("/app/b/b2"); await tap(page, /Open anyway/); await at(page, "b-wait");
-  const t0 = Date.now(); await page.waitForURL(/b-install/, { timeout: 14_000 }); expect(Date.now() - t0).toBeGreaterThan(8500);
+  const t0 = Date.now(); await page.waitForURL(/b-handoff/, { timeout: 14_000 }); expect(Date.now() - t0).toBeGreaterThan(8500);
   await expect(phone(page)).toContainText("This file is an app, not an invitation");
-  await phone(page).getByRole("switch").click(); await tap(page, "Install"); await at(page, "b-blocked");
-  await tap(page, "OK"); await at(page, "b1");
+  await expect(page.getByRole("main")).toContainText("Play Protect may still block the app");
+  await tap(page, /Already.opened/); await at(page, "c1");
 });
 test("B: cancel the wait", async ({ page }) => {
   await page.goto("/app/b/b-wait"); await tap(page, "Cancel and keep it closed"); await at(page, "b1");
-});
-test("B: Play Protect misses it", async ({ page }) => {
-  await page.goto("/app/b/b1"); await what(page, "Play Protect misses the app"); await at(page, "b-install");
-  await phone(page).getByRole("switch").click(); await tap(page, "Install"); await at(page, "b1");
-  await expect(phone(page)).toContainText("App installed");
 });
 
 test("B: offline", async ({ page }) => {
@@ -84,6 +80,7 @@ test("B: warnings fail, then send", async ({ page }) => {
 
 test("B: file types and group", async ({ page }) => {
   await page.goto("/app/b/b1");
+  await more(page, "Scenarios");
   const pick = (n: string) => page.getByRole("complementary").getByRole("radio", { name: n }).click();
   for (const x of ["ZIP", "RAR", "ISO"]) { await pick(x); await expect(phone(page)).toContainText("Archive file · can hide an app"); }
   await pick("Photo, PDF, video");
@@ -95,10 +92,7 @@ test("B: file types and group", async ({ page }) => {
 
 test("C: first hour", async ({ page }) => {
   await page.goto("/app/b/b2"); await tap(page, /Already.opened/); await at(page, "c1");
-  await tap(page, "Open internet settings"); await at(page, "c-net");
-  await expect(phone(page).getByRole("button", { name: "Done" })).toBeDisabled();
-  await phone(page).getByRole("switch", { name: "Mobile data" }).click(); await phone(page).getByRole("switch", { name: "Wi-Fi" }).click();
-  await tap(page, "Done"); await at(page, "c1b");
+  await tap(page, "I've turned both off"); await at(page, "c1b");
   await tap(page, "Call your bank"); await at(page, "c-bank"); await tap(page, "End call"); await at(page, "c2");
   await expect(phone(page)).toContainText("8:14 pm today");
   await tap(page, /Call 1930/); await at(page, "c-1930"); await tap(page, "End call"); await at(page, "c2b");
@@ -122,8 +116,8 @@ test("D: hacked sender to secure", async ({ page }) => {
   await tap(page, "No, it wasn't me"); await at(page, "d2");
   await tap(page, "See linked devices"); await at(page, "d-devices");
   await tap(page, /Chrome on Windows/); await tap(page, "Log out"); await at(page, "d2b");
-  await tap(page, "Open app settings"); await at(page, "d-app");
-  await tap(page, "Uninstall"); await phone(page).getByRole("alertdialog").getByRole("button", { name: "Uninstall" }).click(); await at(page, "d2c");
+  await expect(phone(page)).toContainText("On your Android phone, open Settings, then Apps");
+  await tap(page, "I've removed it"); await at(page, "d2c");
   await tap(page, "Set a PIN"); await at(page, "d-pin");
   for (const d of "271828") await phone(page).getByRole("button", { name: d, exact: true }).click();
   await at(page, "d3"); await tap(page, "Choose chats"); await at(page, "d-choose");
@@ -141,9 +135,7 @@ test("D: devices look normal", async ({ page }) => {
   await expect(phone(page)).toContainText("so remove that next");
 });
 test("D: app won't uninstall", async ({ page }) => {
-  await page.goto("/app/d/d-app?uninstall=fail"); await tap(page, "Uninstall");
-  await phone(page).getByRole("alertdialog").getByRole("button", { name: "Uninstall" }).click();
-  await tap(page, "OK"); await at(page, "d-stuck"); await expect(phone(page)).toContainText("take the phone to a repair shop");
+  await page.goto("/app/d/d2b"); await tap(page, "It won't uninstall"); await at(page, "d-stuck"); await expect(phone(page)).toContainText("take the phone to a repair shop");
   await tap(page, "Call your bank first"); await at(page, "c1");
   await expect(phone(page).getByRole("listitem").filter({ hasText: "Warn your family" })).toBeVisible(); // not claimed as done
   await page.goto("/app/c/c3?who=rohan&entry=stuck&uninstall=fail"); await tap(page, "Back to securing your account"); await at(page, "d2c");
@@ -167,7 +159,7 @@ test("phone never moves or tilts", async ({ page }) => {
 });
 test("back button follows the flow, settings persist", async ({ page }) => {
   await page.goto("/app/b/b1"); await tap(page, /Tap to check/); await at(page, "b2"); await page.goBack(); await at(page, "b1");
-  await page.getByRole("radio", { name: "130%" }).click(); await page.reload();
+  await more(page, "More"); await page.getByRole("radio", { name: "130%" }).click(); await page.reload();
   await expect(phone(page)).toHaveAttribute("data-size", "130");
 });
 test("phone view: full screen, controls sheet", async ({ browser }) => {
@@ -177,4 +169,24 @@ test("phone view: full screen, controls sheet", async ({ browser }) => {
   await page.getByRole("button", { name: "Prototype controls" }).click();
   await page.getByRole("dialog", { name: "Prototype controls" }).getByRole("button", { name: /Stop it spreading/ }).click(); await at(page, "b5");
   await page.close();
+});
+test("drag the sheet down to close it", async ({ page }) => {
+  await page.goto("/app/b/b2"); await page.waitForTimeout(900);
+  const b = (await phone(page).getByRole("dialog").boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + 12); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + 60, { steps: 4 }); await page.waitForTimeout(200); await page.mouse.up(); // a pause, so this is a short drag and not a flick
+  await page.waitForTimeout(500); await at(page, "b2"); expect(Math.abs((await phone(page).getByRole("dialog").boundingBox())!.y - b.y)).toBeLessThan(1);
+  await page.mouse.move(b.x + b.width / 2, b.y + 12); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + 220, { steps: 6 }); await page.mouse.up();
+  await at(page, "b1");
+});
+test("a quick flick closes the sheet", async ({ page }) => {
+  await page.goto("/app/b/b2"); await page.waitForTimeout(900);
+  const b = (await phone(page).getByRole("dialog").boundingBox())!;
+  await page.mouse.move(b.x + b.width / 2, b.y + 12); await page.mouse.down(); await page.mouse.move(b.x + b.width / 2, b.y + 72, { steps: 4 }); await page.mouse.up();
+  await at(page, "b1");
+});
+test("tablet: controls open in a sheet", async ({ page }) => {
+  await page.setViewportSize({ width: 768, height: 1024 }); await page.goto("/app/b/b1");
+  await page.getByRole("button", { name: "Prototype controls" }).click();
+  const d = page.getByRole("dialog", { name: "Prototype controls" });
+  await d.getByRole("button", { name: "Scenarios" }).click(); await d.getByRole("switch", { name: "Rohan doesn't pick up" }).click(); await at(page, "b3"); await expect(d).toHaveCount(0);
 });

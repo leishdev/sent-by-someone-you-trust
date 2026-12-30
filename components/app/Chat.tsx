@@ -28,9 +28,9 @@ export function Bubble({ out, read, from, time, tail = true, children, className
   );
 }
 /** Text bubble: an invisible copy of the time holds its place, so the real one tucks into the last line. */
-function Msg({ children, ...p }: BubbleProps) {
+function Msg({ children, fresh, ...p }: BubbleProps & { fresh?: boolean }) {
   return (
-    <Bubble {...p}>
+    <Bubble {...p} className={fresh ? "bubble-in" : ""}>
       <p className={`t-body px-3 pb-[6px] ${p.from ? "pt-0" : "pt-[6px]"}`}>{children}<span aria-hidden="true" className="invisible ml-2 inline-block h-0 align-bottom"><Time out={p.out} time={p.time} /></span></p>
     </Bubble>
   );
@@ -55,23 +55,30 @@ function FileRow({ name, meta, kind }: { name: string; meta: string; kind: strin
   );
 }
 function FileToday({ name, meta, kind, onClick }: { name: string; meta: string; kind: string; onClick: () => void }) {
-  return <div className="p-1 pb-[calc(8px+14px*var(--ts))]"><Tap onClick={onClick} className="block w-full rounded-[13px] bg-inset"><FileRow {...{ name, meta, kind }} /></Tap></div>;
+  const { t, step } = useEnv();
+  return (
+    <div className="p-1 pb-[calc(8px+14px*var(--ts))]">
+      <Tap onClick={onClick} className="block w-full rounded-[13px] bg-inset"><FileRow {...{ name, meta, kind }} /></Tap>
+      {step === "a2" && <p className="t-meta px-2 pt-[6px]">{t.openedOutside}</p>}
+    </div>
+  );
 }
 /** The concept: WhatsApp's own file bubble, with the file type first and the check where a reply button would be. */
 function FileChecked({ time, onClick }: { time: string; onClick: () => void }) {
-  const { t, sc } = useEnv();
+  const { t, sc, step, go } = useEnv();
   const app = sc.file === "apk";
   const kind = sc.file.toUpperCase();
+  const opened = step === "b-handoff"; // the person waited and chose to open it
   return (
-    <Tap onClick={onClick} className="block w-full rounded-[17px] text-left">
+    <Tap onClick={opened ? () => go("c1", { who: "papa" }) : onClick} className="block w-full rounded-[17px] text-left">
       <span className="block p-1 pb-0">
         <span className="block overflow-hidden rounded-[13px] bg-inset">
           <span className="t-meta med flex items-start gap-2 bg-caution-bg px-3 py-2 text-caution"><Glyph name={app ? "apps" : "archive"} size={16} className="mt-px" /><span>{app ? t.chipApp : t.chipArchive}</span></span>
           <FileRow name={fileName(sc.file)} meta={`${SIZE[sc.file]} · ${kind}`} kind={kind === "APK" ? "APP" : kind} />
         </span>
       </span>
-      <span className="relative block px-3 pt-[6px] pb-[8px] text-[calc(15px*var(--ts))] leading-[calc(20px*var(--ts))]">{app ? t.canTakeOver : t.archiveCan}<span aria-hidden="true" className="invisible ml-2 inline-block h-0 align-bottom"><Time time={time} /></span><span className="absolute right-[11px] bottom-[7px]"><Time time={time} /></span></span>
-      <span className="t-body med flex min-h-11 items-center justify-center border-t border-white/10 px-3 py-[10px] text-center text-brand">{t.tapToCheck}</span>
+      <span className="relative block px-3 pt-[6px] pb-[8px] text-[calc(15px*var(--ts))] leading-[calc(20px*var(--ts))]">{opened ? t.openedOutside : app ? t.canTakeOver : t.archiveCan}<span aria-hidden="true" className="invisible ml-2 inline-block h-0 align-bottom"><Time time={time} /></span><span className="absolute right-[11px] bottom-[7px]"><Time time={time} /></span></span>
+      <span className="t-body med flex min-h-11 items-center justify-center border-t border-white/10 px-3 py-[10px] text-center text-brand">{opened ? t.alreadyOpened : t.tapToCheck}</span>
     </Tap>
   );
 }
@@ -128,8 +135,9 @@ export function ChatScreen() {
               <div className={`relative self-start rounded-[17px] bg-in ${wide}`}><Tail /><div className="relative"><FileChecked time={at} onClick={() => go(sc.net === "offline" ? "b-offline" : "b2")} /></div></div>
             )}
           </div>
-          {after && group && <Msg time="8:06 pm" out>{f(sc.via === "sms" ? "warnGroupMsgSms" : "warnGroupMsg")}</Msg>}
-          {sc.asked === "yes" && !after && !today && <Msg time="8:06 pm" out>{t.askedForPhoto}</Msg>}
+          {step === "b-handoff" && <p className="t-meta w-[84%] self-center rounded-[10px] bg-notice px-3 py-2 text-center text-[#d8bd82]">{t.reminder}</p>}
+          {after && group && <Msg time="8:06 pm" out fresh>{f(sc.via === "sms" ? "warnGroupMsgSms" : "warnGroupMsg")}</Msg>}
+          {sc.asked === "yes" && !after && !today && <Msg time="8:06 pm" out fresh>{t.askedForPhoto}</Msg>}
         </div>
       </div>
 

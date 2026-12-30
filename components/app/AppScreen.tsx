@@ -23,6 +23,8 @@ const BASE: Record<string, [string, () => ReactNode]> = {
   b6: ["b6", () => <SentScreen />],
   c0: ["c0", () => <PrivacyScreen />],
   "c-bank": ["c-bank", () => <CallScreen to="bank" />],
+  "c-off": ["c0", () => <PrivacyScreen />],
+  "d-bank": ["d-bank", () => <CallScreen to="bank" />],
   "c-1930": ["c-1930", () => <CallScreen to="1930" />],
   d0a: ["d0a", () => <ChatListScreen />],
   "d-chats": ["d-chats", () => <ChatListScreen />],
@@ -64,7 +66,7 @@ const PUSH: Variants = {
   leave: ({ back, fade }: Nav) => (fade ? { opacity: 0, transition: { duration: 0.2 } } : { ...(back ? { x: "100%", zIndex: 5 } : { x: "-30%", opacity: 0.6 }), transition: { ...spring(0.35), zIndex: { duration: 0 } } }),
 };
 const ORDER = Object.keys(STEPS);
-const isCall = (k: string) => k === "b3" || k === "c-bank" || k === "c-1930";
+const isCall = (k: string) => k === "b3" || k === "c-bank" || k === "c-1930" || k === "d-bank";
 const ROOTS = ["chat", "d-chats"];
 
 function StatusBar({ time, offline }: { time: string; offline: boolean }) {
@@ -114,7 +116,7 @@ export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, 
     if (el.contains(a) ? !base?.contains(a) : a === document.body && el.dataset.used) base?.focus({ preventScroll: true });
   }, [step, hasSheet, still]);
 
-  const offline = sc.net === "offline" || /^c(1b|2|3|-bank|-1930|-no)/.test(step);
+  const offline = sc.net === "offline" || /^(c(1b|2|3|-bank|-1930|-no)|d(2b|2c|2d|-bank|-stuck)$)/.test(step) || (step === "d5" && sc.uninstall === "fail");
   return (
     <EnvCtx.Provider value={env}>
       <div ref={root} onFocus={(e) => { e.currentTarget.dataset.used = "1"; }} lang={lang} data-theme={theme} data-size={size} className="screen app">
@@ -129,11 +131,11 @@ export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, 
           {sheet && <Scrim key="scrim" onClick={() => go("b1")} />}
           {sheet && <div key={sheet[0]} className="contents"><Freeze>{sheet[1]()}</Freeze></div>}
         </AnimatePresence>
-        <div role="status" aria-live="polite" className="pointer-events-none absolute inset-x-4 bottom-[calc(var(--nb)+60px)] z-40">
+        <div role="status" aria-live="polite" className="toast pointer-events-none absolute inset-x-4 z-[46]">
           <AnimatePresence>
             {note && (
-              <motion.p key={note.id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring(0.25)}
-                className="t-sub mx-auto w-fit rounded-[22px] bg-[#38383b] px-4 py-[11px] text-center text-white">{note.m}</motion.p>
+              <motion.p key={note.id} initial={{ opacity: 0, y: -8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} transition={spring(0.25)}
+                className="t-sub mx-auto w-fit rounded-[22px] bg-[#38383b] px-4 py-2 text-center text-white">{note.m}</motion.p>
             )}
           </AnimatePresence>
         </div>

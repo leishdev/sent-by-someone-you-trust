@@ -4,7 +4,7 @@ import { en, type Strings } from "@/data/strings/en";
 import { hi } from "@/data/strings/hi";
 import { kn } from "@/data/strings/kn";
 import { DEFAULTS, type Scenario } from "@/data/flows";
-import { fileName } from "@/data/cast";
+import { fileName, SENT } from "@/data/files";
 
 export type Lang = "en" | "hi" | "kn";
 export interface Prefs { lang: Lang; theme: "dark"; size: "100" | "130" }
@@ -41,7 +41,7 @@ export function scenarioFromQuery(search: string): Scenario {
   const q = new URLSearchParams(search);
   const out = { ...DEFAULTS } as Record<string, string>;
   for (const k of Object.keys(DEFAULTS)) { const v = q.get(k); if (v) out[k] = v; }
-  if (!["apk", "zip", "rar", "iso", "safe"].includes(out.file)) out.file = "apk";
+  if (!(out.file in SENT)) out.file = "apk";
   return out as unknown as Scenario;
 }
 

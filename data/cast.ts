@@ -1,8 +1,5 @@
 // Fictional cast. No real people, numbers or banks.
 export const FILE_BASE = "Wedding Invitation";
-export type FileKind = "apk" | "zip" | "rar" | "iso" | "safe";
-export const fileName = (k: FileKind) => `${FILE_BASE}.${k === "safe" ? "pdf" : k}`;
-export const SIZE: Record<FileKind, string> = { apk: "12 MB", zip: "11 MB", rar: "11 MB", iso: "14 MB", safe: "480 kB" };
 export const FAMILY = "Family ❤️";
 export const FAMILY_COUNT = 24;
 export const CHAT_COUNT = 38;

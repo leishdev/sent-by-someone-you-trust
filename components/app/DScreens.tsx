@@ -4,23 +4,20 @@ import { useEffect, useState } from "react";
 import { CHAT_COUNT, FAMILY, ROHAN_CHATS, TIMES } from "@/data/cast";
 import { useEnv } from "@/lib/proto";
 import { Glyph, Ticks, type GlyphName } from "./ios";
-import { Actions, Alert, AlertBtn, Avatar, Btn, Group, InlineError, Page, Quote, RoundBtn, Scrim, Scroll, Step, Tap, TopBar } from "./ui";
+import { useBankSay } from "./Call";
+import { Actions, Alert, AlertBtn, Avatar, Btn, Facts, Group, InlineError, Page, Quote, RoundBtn, Screen, Scrim, Scroll, Step, Tap, Tick, TopBar, useContain } from "./ui";
 
 const GROUPS = new Set([FAMILY, "Hostel Block C", "Design team", "Football Sunday", "College batch", "Lunch group", "Trek plan", "Flatmates"]);
 
 export function ChatListScreen() {
-  const { t, step, go, toast, still } = useEnv();
-  const paused = step === "d0a";
-  useEffect(() => {
-    if (!paused || still) return;
-    const id = setTimeout(() => go("d1"), 2600); // the interruption arrives on its own
-    return () => clearTimeout(id);
-  }, [paused, still, go]);
+  const { t, step, go, toast } = useEnv();
+  const paused = step === "d0a"; // waits here for a tap
   const tabs: [GlyphName, string][] = [["updates", t.updates], ["phone", t.calls], ["people", t.communities], ["chats", t.chats], ["person", t.you]];
   const na = () => toast(t.notInDemo);
+  const ref = useContain<HTMLDivElement>();
   return (
     <div className="relative h-full bg-bg">
-      <div className="noscroll absolute inset-0 overflow-y-auto overscroll-contain pt-[calc(var(--sb)-5px)] pb-[calc(var(--nb)+72px)]">
+      <div ref={ref} className="noscroll absolute inset-0 overflow-y-auto pt-[calc(var(--sb)-5px)] pb-[calc(var(--nb)+72px)]">
         <header className="flex items-center gap-3 px-5">
           <RoundBtn icon="dots" label={t.more} onClick={na} />
           <span className="flex-1" />
@@ -62,7 +59,7 @@ export function ChatListScreen() {
   );
 }
 
-/** An ordinary text message, because it has to reach Rohan outside the hacked account. */
+/** An ordinary text message, because it has to reach Rohan outside the hacked account. No link: he opens WhatsApp himself. */
 export function SmsThread() {
   const { t, go, toast } = useEnv();
   return (
@@ -70,12 +67,8 @@ export function SmsThread() {
       <TopBar title={t.smsFromPapa} onBack={() => go("d0a")} />
       <Scroll className="px-5">
         <div className="flex min-h-full flex-col justify-end pb-4">
-          <p className="t-time mb-3 self-center text-text-2">{t.today}, 8:06 pm</p>
-          <div className="mr-14 rounded-[20px] bg-[#262628] px-[14px] pt-[9px] pb-[9px]">
-            <p className="t-body">{t.dSms}</p>
-            <Tap onClick={() => go("d1")} className="t-body med min-h-11 text-left underline underline-offset-4">{t.dSmsLink}</Tap>
-            <p className="t-body">{t.dSmsAlt}</p>
-          </div>
+          <p className="t-meta mb-3 self-center text-text-2">{t.today}, 8:06 pm</p>
+          <p className="t-body mr-12 rounded-[20px] bg-[#262628] px-4 py-3">{t.dSms}</p>
         </div>
       </Scroll>
       <div className="shrink-0 px-4 pb-1">
@@ -86,71 +79,79 @@ export function SmsThread() {
 }
 
 export function WasThisYou() {
-  const { t, go } = useEnv();
+  const { t, f, go } = useEnv();
   return (
-    <Page>
-      <Scroll className="px-6">
-        <div className="flex min-h-full flex-col justify-center py-6">
-          <Glyph name="pause" size={40} className="-ml-2 text-caution" />
-          <h1 className="t-title mt-5">{t.d1Title}</h1>
-          <p className="t-body mt-3">{t.d1Body}</p>
-          <p className="t-body med mt-3">{t.d1Paused}</p>
-        </div>
-      </Scroll>
-      <Actions>
-        <Btn onClick={() => go("d2")}>{t.d1No}</Btn>
-        <Btn kind="tonal" onClick={() => go("d-yes")}>{t.d1Yes}</Btn>
-        <Btn kind="text" onClick={() => go("d2")}>{t.d1NotSure}</Btn>
-      </Actions>
-    </Page>
+    <Screen onBack={() => go("d0a")} heading={t.d1Title} mark={<Glyph name="pause" size={48} className="-ml-3 text-caution" />} actions={<>
+      <Btn onClick={() => go("d4")}>{t.d1No}</Btn>
+      <Btn kind="tonal" onClick={() => go("d-yes")}>{t.d1Yes}</Btn>
+      <Btn kind="text" onClick={() => go("d4")}>{t.d1NotSure}</Btn>
+    </>}>
+      <p className="t-body -mt-4">{t.d1Body}</p>
+      <Group className="mt-6"><Facts className="px-4 py-1" rows={[[t.factName, "Wedding Invitation.apk"], [t.sentTo, t.sentToV], [t.factWhen, f("factWhenV", TIMES.sent.replace(" ", "\u00a0"))]]} /></Group>
+    </Screen>
   );
 }
 
-const DN: Record<string, number> = { d2: 0, d2b: 1, "d-stuck": 1, d2c: 2 };
+export function MoneyScreen() {
+  const { t, go } = useEnv();
+  return (
+    <Screen onBack={() => go("d1")} heading={t.d4Title} mark={<Glyph name="lock" size={48} className="-ml-2 text-text-2" />} actions={<Btn onClick={() => go("d2")}>{t.d4Btn}</Btn>}>
+      <div className="t-body -mt-4 flex flex-col gap-3"><p>{t.d4Body}</p><p>{t.d4Then}</p></div>
+    </Screen>
+  );
+}
+
+const DN: Record<string, number> = { d2: 0, d2b: 1, d2c: 2, "d-stuck": 2, d2d: 3, d2e: 4, d2f: 5 };
+/** Rohan's seven steps. The first three stop the app and protect his money, and work without the internet. The rest need it. */
 export function SecureScreen() {
   const { t, f, sc, step, go } = useEnv();
+  const say = useBankSay();
   const n = DN[step];
-  const stuck = step === "d-stuck";
-  const skipped = sc.devices === "normal";
   const st = (i: number) => (i < n ? "done" : i === n ? "now" : "todo") as "done" | "now" | "todo";
-  const left = n > 1 && sc.uninstall === "fail";
+  const row = (i: number, todo: string, done: string) => ({ n: i + 1, state: st(i), fresh: n === i + 1, title: i < n ? done : todo });
   return (
-    <Page>
-      <TopBar title={t.d2Bar} onBack={() => go("d1")} />
-      <Scroll className="px-5">
-        <h2 className="t-title mt-2">{n === 0 ? t.d2Title : f("d2Progress", n - (left ? 1 : 0))}</h2>
-        <Group as="ol" className="mt-4 mb-4">
-          <Step n={1} fresh={n === 1} state={st(0)} title={n > 0 ? (skipped ? t.ds1Skip : t.ds1Done) : t.ds1}>
-            <p className="t-body">{t.ds1Body}</p>
-            <Btn onClick={() => go("d-devices")}>{t.ds1Btn}</Btn>
-          </Step>
-          <Step n={2} fresh={n === 2} state={left ? "left" : st(1)} title={left ? t.ds2Left : n > 1 ? t.ds2Done : t.ds2}>
-            {stuck ? (
-              <>
-                <InlineError>{t.ds2Fail}</InlineError>
-                <div className="flex flex-col gap-2">
-                  <Btn icon="call" onClick={() => go("c1", { who: "rohan", entry: "stuck" })}>{t.ds2FailBtn}</Btn>
-                  <Btn kind="text" onClick={() => go("d2c", { uninstall: "fail" })}>{t.ds2FailNext}</Btn>
-                </div>
-              </>
-            ) : (
-              <>
-                {skipped && <p className="t-body">{t.ds1SkipWhy}</p>}
-                <p className="t-body">{t.ds2Body}</p>
-                <div className="flex flex-col gap-2">
-                  <Btn onClick={() => go("d2c", { uninstall: "ok" })}>{t.ds2Btn}</Btn>
-                  <Btn kind="text" onClick={() => go("d-stuck", { uninstall: "fail" })}>{t.ds2Stuck}</Btn>
-                </div>
-              </>
-            )}
-          </Step>
-          <Step n={3} state={st(2)} title={t.ds3}>
-            <p className="t-body">{t.ds3Body}</p>
-            <Btn onClick={() => go("d-pin")}>{t.ds3Btn}</Btn>
-          </Step>
-        </Group>
-      </Scroll>
-    </Page>
+    <Screen bar={t.d2Bar} onBack={() => go("d4")} heading={n === 0 ? t.d2Title : f("d2Progress", n)} sub={t.pausedBanner}>
+      <Group as="ol">
+        <Step {...row(0, t.s1, t.s1Done)}>
+          <p className="t-body">{t.s1Body}</p>
+          <Btn onClick={() => go("d2b")}>{t.s1Btn}</Btn>
+        </Step>
+        <Step {...row(1, t.s2, t.s2Done)}>
+          <p className="t-body text-text-2">{t.s2Body}</p>
+          <p className="t-body -mt-2">{say}</p>
+          <Btn icon="call" onClick={() => go("d-bank")}>{t.s2Btn}</Btn>
+        </Step>
+        <Step {...row(2, t.ds2, t.ds2Done)}>
+          {step === "d-stuck" ? (
+            <>
+              <InlineError>{t.ds2Fail}</InlineError>
+              <Btn onClick={() => go("d5", { uninstall: "fail" })}>{t.ds2FailBtn}</Btn>
+            </>
+          ) : (
+            <>
+              <p className="t-body">{t.ds2Body}</p>
+              <div className="flex flex-col gap-2">
+                <Btn onClick={() => go("d2d", { uninstall: "ok" })}>{t.ds2Btn}</Btn>
+                <Btn kind="text" onClick={() => go("d-stuck", { uninstall: "fail" })}>{t.ds2Stuck}</Btn>
+              </div>
+            </>
+          )}
+        </Step>
+        <Step {...row(3, t.ds4, t.ds4Done)}>
+          <p className="t-body">{t.ds4Body}</p>
+          <Btn onClick={() => go("d2e")}>{t.ds4Btn}</Btn>
+        </Step>
+        <Step {...row(4, t.ds1, sc.devices === "normal" ? t.ds1Skip : t.ds1Done)}>
+          <p className="t-body">{t.ds1Body}</p>
+          <Btn onClick={() => go("d-devices")}>{t.ds1Btn}</Btn>
+        </Step>
+        <Step {...row(5, t.ds3, t.ds3Done)}>
+          <p className="t-body">{t.ds3Body}</p>
+          <Btn onClick={() => go("d-pin")}>{t.ds3Btn}</Btn>
+        </Step>
+        <Step {...row(6, t.d3Title, t.d5S4)} />
+      </Group>
+    </Screen>
   );
 }
 
@@ -158,31 +159,31 @@ export function DevicesScreen() {
   const { t, sc, go, toast } = useEnv();
   const normal = sc.devices === "normal";
   const [ask, setAsk] = useState(false);
-  const row = "flex w-full flex-wrap items-center gap-x-3 px-4 py-[13px] text-left";
+  const row = "flex w-full flex-wrap items-center gap-x-3 px-4 py-4 text-left";
   return (
     <div className="relative h-full">
       <div className="h-full" inert={ask}>
         <Page>
-          <TopBar title={t.devTitle} onBack={() => go("d2")} />
+          <TopBar title={t.devTitle} onBack={() => go("d2e")} />
           <Scroll className="px-5">
             <p className="t-body px-4 pt-3 pb-4 text-text-2">{normal ? t.devNormal : t.devAsk}</p>
             <Group>
               {!normal && (
                 <Tap onClick={() => setAsk(true)} className={row}>
-                  <Glyph name="desktop" size={26} /><span className="min-w-0 flex-[1_1_150px]"><span className="t-body med block">{t.devUnknown}</span><span className="t-sub block text-text-2">{t.devUnknownSub}</span></span>
+                  <Glyph name="desktop" size={26} /><span className="min-w-0 flex-[1_1_150px]"><span className="t-body block">{t.devUnknown}</span><span className="t-body block text-text-2">{t.devUnknownSub}</span></span>
                   <span className="t-body text-danger">{t.logOut}</span>
                 </Tap>
               )}
-              <div className={row}><Glyph name="laptop" size={26} /><span className="min-w-0 flex-1"><span className="t-body med block">{t.devMine}</span><span className="t-sub block text-text-2">{t.devMineSub}</span></span></div>
+              <div className={row}><Glyph name="laptop" size={26} /><span className="min-w-0 flex-1"><span className="t-body block">{t.devMine}</span><span className="t-body block text-text-2">{t.devMineSub}</span></span></div>
             </Group>
           </Scroll>
-          {normal && <Actions><Btn onClick={() => go("d2b")}>{t.devNormalBtn}</Btn></Actions>}
+          {normal && <Actions><Btn onClick={() => go("d2f")}>{t.ds2FailNext}</Btn></Actions>}
         </Page>
       </div>
       <AnimatePresence>
         {ask && <Scrim key="s" onClick={() => setAsk(false)} />}
         {ask && (
-          <Alert key="a" title={t.devLogoutAsk} onClose={() => setAsk(false)} actions={<><AlertBtn onClick={() => setAsk(false)}>{t.cancel}</AlertBtn><AlertBtn danger onClick={() => { go("d2b"); toast(t.ds1Done); }}>{t.logOut}</AlertBtn></>}>
+          <Alert key="a" title={t.devLogoutAsk} onClose={() => setAsk(false)} actions={<><AlertBtn onClick={() => setAsk(false)}>{t.cancel}</AlertBtn><AlertBtn danger onClick={() => { go("d2f"); toast(t.ds1Done); }}>{t.logOut}</AlertBtn></>}>
             <p className="t-body">{t.devLogoutBody}</p>
           </Alert>
         )}
@@ -206,8 +207,8 @@ export function PinScreen() {
   return (
     <Page>
       <div className="flex h-full flex-col" onKeyDown={(e) => { if (/^\d$/.test(e.key)) add(); if (e.key === "Backspace") del(); }}>
-        <TopBar title={t.d2Bar} onBack={() => go("d2c")} />
-        <Scroll className="px-6 text-center">
+        <TopBar title={t.d2Bar} onBack={() => go("d2f")} />
+        <Scroll className="px-5 text-center">
           <h2 className="t-title mt-6">{t.pinTitle}</h2>
           <p className="t-body mt-2">{t.pinBody}</p>
           <div className="mt-8 flex justify-center gap-[18px]" role="status" aria-label={f("pinDigits", n)}>
@@ -228,18 +229,15 @@ export function PinScreen() {
 export function TellScreen() {
   const { t, f, go, toast } = useEnv();
   return (
-    <Page>
-      <TopBar title={t.d3Bar} onBack={() => go("d2c")} />
-      <Scroll className="px-5">
-        <h2 className="t-title mt-2">{t.d3Title}</h2>
-        <p className="t-body mt-2">{t.d3Body}</p>
-        <Quote className="mt-5 ml-14 self-end">{t.d3Msg}</Quote>
-      </Scroll>
-      <Actions>
-        <Btn onClick={() => { go("d4"); toast(f("d3Sent", CHAT_COUNT)); }}>{t.d3Send}</Btn>
-        <Btn kind="tonal" onClick={() => go("d-choose")}>{t.d3Choose}</Btn>
-      </Actions>
-    </Page>
+    <Screen bar={t.d3Bar} onBack={() => go("d2f")} heading={t.d3Title} sub={t.d3Body} actions={<Btn onClick={() => { go("d5"); toast(f("d3Sent", CHAT_COUNT)); }}>{t.d3Send}</Btn>}>
+      <Group>
+        <Tap onClick={() => go("d-choose")} className="flex w-full items-center gap-3 px-4 py-4 text-left">
+          <span className="min-w-0 flex-1"><span className="t-body block">{t.d3To}</span><span className="t-body block text-text-2">{t.d3ToV}</span><span className="sr-only">. {t.d3Choose}</span></span>
+          <Glyph name="chevron" size={16} className="text-[#77777b]" />
+        </Tap>
+      </Group>
+      <Quote className="mt-6 ml-12">{t.d3Msg}</Quote>
+    </Screen>
   );
 }
 
@@ -266,62 +264,26 @@ export function ChooseScreen() {
           })}
         </ul>
       </Scroll>
-      <Actions><Btn disabled={!n} className={n ? "" : "opacity-40"} onClick={() => { go("d4"); toast(f("d3Sent", n)); }}>{f("d3SendN", n)}</Btn></Actions>
-    </Page>
-  );
-}
-
-export function MoneyScreen() {
-  const { t, go } = useEnv();
-  return (
-    <Page>
-      <TopBar title={t.d4Bar} onBack={() => go("d3")} />
-      <Scroll className="px-6">
-        <div className="flex min-h-full flex-col justify-center py-6">
-          <Glyph name="lock" size={38} className="-ml-1 text-text-2" />
-          <p className="t-title mt-6">{t.d4Body.split(/(?<=[.।])\s/)[0]}</p>
-          <p className="t-body mt-3">{t.d4Body.split(/(?<=[.।])\s/).slice(1).join(" ")}</p>
-          <p className="t-body mt-3">{t.d4Filled}</p>
-        </div>
-      </Scroll>
-      <Actions>
-        <Btn onClick={() => go("c1", { who: "rohan", entry: "d4" })}>{t.d4Btn}</Btn>
-        <Btn kind="text" onClick={() => go("d5")}>{t.d4Skip}</Btn>
-      </Actions>
+      <Actions><Btn disabled={!n} className={n ? "" : "opacity-40"} onClick={() => { go("d5"); toast(f("d3Sent", n)); }}>{f("d3SendN", n)}</Btn></Actions>
     </Page>
   );
 }
 
 export function SecureDone() {
-  const { t, sc, go } = useEnv();
+  const { t, sc, go, toast } = useEnv();
   const stuck = sc.uninstall === "fail";
-  const rows: [string, boolean][] = [[sc.devices === "normal" ? t.d5S1Alt : t.d5S1, true], [stuck ? t.ds2Left : t.ds2Done, !stuck], [t.ds3Done, true], [t.d5S4, true], [t.d5S5, true]];
+  const rows: [string, boolean][] = stuck
+    ? [[t.s1Done, true], [t.s2Done, true], [t.ds2Left, false]]
+    : [[t.s2Done, true], [t.ds2Done, true], [sc.devices === "normal" ? t.d5S1Alt : t.ds1Done, true], [t.ds3Done, true], [t.d5S4, true]];
   return (
-    <Page>
-      <Scroll className="px-5">
-        <div className="flex min-h-full flex-col justify-center py-6">
-          {!stuck && <span className="mb-5 grid size-14 place-items-center rounded-full bg-brand text-on-brand"><Glyph name="check" size={32} className="draw" /></span>}
-          <h1 className="t-title">{stuck ? t.d5StuckTitle : t.d5Title}</h1>
-          <p className="t-body mt-2">{stuck ? t.d5StuckBody : t.d5Body}</p>
-          <Group as="ul" className="mt-5">{rows.map(([x, ok], i) => <Step key={x} n={i + 1} state={ok ? "done" : "left"} title={x} />)}</Group>
-        </div>
-      </Scroll>
-      <Actions><Btn onClick={() => go(stuck ? "d0a" : "d-chats")}>{t.c3Finish}</Btn></Actions>
-    </Page>
+    <Screen mark={stuck ? <Glyph name="pause" size={48} className="-ml-3 text-caution" /> : <Tick />} heading={stuck ? t.d5StuckTitle : t.d5Title} sub={stuck ? t.d5StuckBody : t.d5Body}
+      actions={<Btn onClick={() => { go(stuck ? "d0a" : "d-chats"); if (!stuck) toast(t.dyTitle); }}>{t.c3Finish}</Btn>}>
+      <Group as="ul">{rows.map(([x, ok], i) => <Step key={x} n={i + 1} state={ok ? "done" : "left"} title={x} />)}</Group>
+    </Screen>
   );
 }
 
 export function YesISent() {
   const { t, go } = useEnv();
-  return (
-    <Page>
-      <Scroll className="px-6">
-        <div className="flex min-h-full flex-col justify-center py-6">
-          <h1 className="t-title">{t.dyTitle}</h1>
-          <p className="t-body mt-3">{t.dyBody}</p>
-        </div>
-      </Scroll>
-      <Actions><Btn onClick={() => go("d-chats")}>{t.ok}</Btn></Actions>
-    </Page>
-  );
+  return <Screen onBack={() => go("d1")} mark={<Glyph name="message" size={48} className="-ml-1 text-text-2" />} heading={t.dyTitle} actions={<Btn onClick={() => go("d-chats")}>{t.ok}</Btn>}><p className="t-body -mt-4">{t.dyBody}</p></Screen>;
 }

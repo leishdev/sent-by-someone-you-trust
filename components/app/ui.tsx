@@ -1,34 +1,15 @@
 "use client";
 import { motion } from "framer-motion";
-import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type PointerEvent, type ReactNode } from "react";
+import { useEffect, useId, useRef, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { Icon } from "@/components/Icon";
 import type { IconName } from "@/lib/icons";
 import { useEnv } from "@/lib/proto";
 
-/* Material emphasised-decelerate */
 export const EASE = [0.05, 0.7, 0.1, 1] as const;
 
-/* ---------- Tap: a button with a ripple ---------- */
-export function Tap({ children, className = "", onPointerDown, ...p }: ButtonHTMLAttributes<HTMLButtonElement>) {
-  const [dots, setDots] = useState<{ id: number; x: number; y: number; r: number }[]>([]);
-  const down = (e: PointerEvent<HTMLButtonElement>) => {
-    const el = e.currentTarget;
-    const r = Math.hypot(el.offsetWidth, el.offsetHeight);
-    const direct = e.target === el;
-    const x = direct ? e.nativeEvent.offsetX : el.offsetWidth / 2;
-    const y = direct ? e.nativeEvent.offsetY : el.offsetHeight / 2;
-    setDots((d) => [...d.slice(-2), { id: Date.now() + Math.random(), x, y, r }]);
-    onPointerDown?.(e);
-  };
-  return (
-    <button type="button" className={`ripple ${className}`} onPointerDown={down} {...p}>
-      {children}
-      {dots.map((d) => (
-        <span key={d.id} className="ripple-dot" style={{ left: d.x - d.r, top: d.y - d.r, width: d.r * 2, height: d.r * 2 }}
-          onAnimationEnd={() => setDots((a) => a.filter((x) => x.id !== d.id))} />
-      ))}
-    </button>
-  );
+/* ---------- Tap: a button that dims while pressed, as on iOS ---------- */
+export function Tap({ children, className = "", ...p }: ButtonHTMLAttributes<HTMLButtonElement>) {
+  return <button type="button" className={`press ${className}`} {...p}>{children}</button>;
 }
 
 const LOOK = {

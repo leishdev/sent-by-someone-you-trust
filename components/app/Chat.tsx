@@ -1,31 +1,40 @@
 "use client";
 import type { ReactNode } from "react";
-import { Icon } from "@/components/Icon";
 import { FAMILY, SIZE, TIMES, fileName } from "@/data/cast";
 import { useEnv } from "@/lib/proto";
-import { Avatar, IconBtn, Page, Scroll, Tap } from "./ui";
+import { DocIcon, Glyph, Ticks, type GlyphName } from "./ios";
+import { Avatar, Tap } from "./ui";
 
-/* ---------- Bubbles ---------- */
-function Tail({ out }: { out?: boolean }) {
+/* ---------- Bubbles. The tail sits at the bottom of the last bubble in a run. ---------- */
+const Tail = ({ out }: { out?: boolean }) => (
+  <svg width="13" height="18" viewBox="0 0 13 18" aria-hidden="true" className={`absolute bottom-0 ${out ? "-right-[6px] text-out" : "-left-[6px] -scale-x-100 text-in"}`}>
+    <path d="M7 0v6c0 5 2 9 6 11.300C8.500 18.600 3 17.500 0 14V0Z" fill="currentColor" />
+  </svg>
+);
+const Time = ({ out, read, time }: { out?: boolean; read?: boolean; time: string }) => (
+  <span className={`t-time flex items-center gap-[3px] whitespace-nowrap ${out ? "text-meta-out" : "text-text-2"}`}>{time}{out && <Ticks read={read} />}</span>
+);
+interface BubbleProps { out?: boolean; read?: boolean; from?: string; time: string; tail?: boolean; children: ReactNode; className?: string }
+export function Bubble({ out, read, from, time, tail = true, children, className = "" }: BubbleProps) {
   return (
-    <svg width="8" height="12" viewBox="0 0 8 12" aria-hidden="true" className={`absolute top-0 ${out ? "-right-[7px] text-out" : "-left-[7px] -scale-x-100 text-in"}`}>
-      <path d="M0 0h6.2c1.5 0 2.2 1.7 1.2 2.8L0 11Z" fill="currentColor" />
-    </svg>
-  );
-}
-export function Bubble({ out, from, time, tail = true, children, className = "" }: { out?: boolean; from?: string; time: string; tail?: boolean; children: ReactNode; className?: string }) {
-  return (
-    <div className={`relative max-w-[86%] rounded-lg shadow-[0_1px_0.5px_rgb(11_20_26/0.13)] ${out ? "self-end bg-out" : "self-start bg-in"} ${tail ? (out ? "rounded-tr-none" : "rounded-tl-none") : ""} ${className}`}>
+    <div className={`relative max-w-[82%] rounded-[17px] ${out ? "self-end bg-out" : "self-start bg-in"} ${className}`}>
       {tail && <Tail out={out} />}
-      {from && <p className="t-meta med px-2 pt-1 text-text-2">{from}</p>}
-      {children}
-      <p className={`t-time flex items-center justify-end gap-1 px-2 pb-1 ${out ? "text-meta-out" : "text-text-2"}`}>
-        {time}{out && <Icon name="done_all" size={16} />}
-      </p>
+      <div className="relative">
+        {from && <p className="t-meta med px-3 pt-[6px] text-[#7fb8e6]">{from}</p>}
+        {children}
+        <span className="absolute right-[11px] bottom-[6px]"><Time {...{ out, read, time }} /></span>
+      </div>
     </div>
   );
 }
-const Text = ({ children }: { children: ReactNode }) => <p className="t-body px-2 pt-1">{children}</p>;
+/** Text bubble: an invisible copy of the time holds its place, so the real one tucks into the last line. */
+function Msg({ children, ...p }: BubbleProps) {
+  return (
+    <Bubble {...p}>
+      <p className={`t-body px-3 pb-[6px] ${p.from ? "pt-0" : "pt-[6px]"}`}>{children}<span aria-hidden="true" className="invisible ml-2 inline-block h-0 align-bottom"><Time out={p.out} time={p.time} /></span></p>
+    </Bubble>
+  );
+}
 
 /* ---------- A drawn wedding card, so photo and video bubbles have something real in them ---------- */
 const WeddingCard = ({ alt }: { alt: string }) => (
@@ -34,38 +43,47 @@ const WeddingCard = ({ alt }: { alt: string }) => (
 );
 
 /* ---------- File bubbles ---------- */
-function FileToday({ name, meta, onClick, pdf }: { name: string; meta: string; onClick: () => void; pdf?: boolean }) {
+function FileRow({ name, meta, kind }: { name: string; meta: string; kind: string }) {
   return (
-    <Tap onClick={onClick} className="m-1 mb-0 flex w-[calc(100%-8px)] items-center gap-3 rounded-md bg-inset p-3 text-left">
-      <Icon name={pdf ? "picture_as_pdf" : "apps"} size={28} className="text-text-2" />
+    <span className="flex items-center gap-3 px-3 py-[10px] text-left">
+      <DocIcon tone={kind === "PDF" ? "#d50033" : "#6b7175"}>{kind}</DocIcon>
       <span className="min-w-0 flex-1">
-        <span className="t-body block break-words">{name}</span>
-        <span className="t-meta block text-text-2">{meta}</span>
+        <span className="block text-[calc(16px*var(--ts))] leading-[calc(20px*var(--ts))] font-medium break-words">{name}</span>
+        <span className="t-meta mt-[2px] block text-[#b4b8ba]">{meta}</span>
       </span>
-    </Tap>
+    </span>
   );
 }
-function FileChecked({ onClick }: { onClick: () => void }) {
+function FileToday({ name, meta, kind, onClick }: { name: string; meta: string; kind: string; onClick: () => void }) {
+  return <div className="p-1 pb-[calc(8px+14px*var(--ts))]"><Tap onClick={onClick} className="block w-full rounded-[13px] bg-inset"><FileRow {...{ name, meta, kind }} /></Tap></div>;
+}
+/** The concept: WhatsApp's own file bubble, with the file type first and the check where a reply button would be. */
+function FileChecked({ time, onClick }: { time: string; onClick: () => void }) {
   const { t, sc } = useEnv();
   const app = sc.file === "apk";
+  const kind = sc.file.toUpperCase();
   return (
-    <Tap onClick={onClick} className="block w-full rounded-lg p-2 pb-0 text-left">
-      <span className="t-meta med flex items-start gap-2 rounded-lg bg-caution-bg px-3 py-2 text-caution">
-        <Icon name={app ? "apps" : "folder_zip"} size={18} />
-        <span>{app ? t.chipApp : t.chipArchive}</span>
+    <Tap onClick={onClick} className="block w-full rounded-[17px] text-left">
+      <span className="block p-1 pb-0">
+        <span className="block overflow-hidden rounded-[13px] bg-inset">
+          <span className="t-meta med flex items-start gap-2 bg-caution-bg px-3 py-2 text-caution"><Glyph name={app ? "apps" : "archive"} size={16} className="mt-px" /><span>{app ? t.chipApp : t.chipArchive}</span></span>
+          <FileRow name={fileName(sc.file)} meta={`${SIZE[sc.file]} · ${kind}`} kind={kind === "APK" ? "APP" : kind} />
+        </span>
       </span>
-      <span className="block px-1 pt-3">
-        <span className="t-body med block break-words">{fileName(sc.file)}</span>
-        <span className="t-body mt-1 block">{app ? t.canTakeOver : t.archiveCan}</span>
-        <span className="t-body med mt-2 block text-brand">{t.tapToCheck}</span>
-      </span>
+      <span className="relative block px-3 pt-[6px] pb-[8px] text-[calc(15px*var(--ts))] leading-[calc(20px*var(--ts))]">{app ? t.canTakeOver : t.archiveCan}<span aria-hidden="true" className="invisible ml-2 inline-block h-0 align-bottom"><Time time={time} /></span><span className="absolute right-[11px] bottom-[7px]"><Time time={time} /></span></span>
+      <span className="t-body med flex min-h-11 items-center justify-center border-t border-white/10 px-3 py-[10px] text-center text-brand">{t.tapToCheck}</span>
     </Tap>
   );
 }
 
 /* ---------- Chat screen ---------- */
+function GlassBtn({ icon, label, size = 24, onClick, className = "" }: { icon: GlyphName; label: string; size?: number; onClick: () => void; className?: string }) {
+  return <Tap aria-label={label} onClick={onClick} className="grid size-11 shrink-0 place-items-center rounded-full"><span className={`grid size-10 place-items-center rounded-full ${className || "capsule"}`}><Glyph name={icon} size={size} /></span></Tap>;
+}
+const Pill = ({ children }: { children: ReactNode }) => <p className="t-meta med min-w-24 self-center rounded-full bg-notice px-3 py-px text-center">{children}</p>;
+
 export function ChatScreen() {
-  const { t, f, sc, step, go, toast, size } = useEnv();
+  const { t, f, sc, step, go, toast } = useEnv();
   const today = step.startsWith("a");
   const group = !today && sc.chat === "family";
   const after = step === "b7" || step === "b6";
@@ -73,74 +91,71 @@ export function ChatScreen() {
   const na = () => toast(t.notInDemo);
   const plain = () => toast(t.opensAsUsual);
   const at = TIMES.arrives;
+  const wide = "w-[82%]";
+  const card = "block w-full overflow-hidden rounded-[13px]";
 
   return (
-    <Page className="bg-chat">
-      <header className="absolute inset-x-0 top-0 z-[1] flex min-h-[calc(var(--sb)+60px)] items-center gap-2 bg-bg pt-[var(--sb)] pr-1 pl-1">
-        <IconBtn icon="arrow_back" label={t.back} onClick={na} className="-mr-3" />
-        <Avatar group={group} />
-        <h1 className="ml-1 min-w-0 flex-1">
-          <span className="t-head block truncate">{group ? FAMILY : t.rohanSon}</span>
-          {group && <span className="t-meta block truncate text-text-2">{t.familyMembers}</span>}
+    <div className="wallpaper relative h-full">
+      {/* column-reverse opens the chat at its newest message */}
+      <div className="noscroll absolute inset-0 flex flex-col-reverse overflow-y-auto overscroll-contain">
+        <div className="flex min-h-full shrink-0 flex-col justify-end gap-[10px] px-[15px] pt-[calc(var(--sb)+56px)] pb-[calc(var(--nb)+58px)]">
+          <p className="t-meta w-[84%] self-center rounded-[10px] bg-notice px-3 py-2 text-center text-[#d8bd82]"><Glyph name="lock" size={11} className="mr-1 inline-block align-[-1px]" />{t.encrypted} <span className="med text-[#ead29c]">{t.learnMore}</span></p>
+          <Pill>{t.today}</Pill>
+          {group ? (
+            <><Msg time="6:41 pm" from={t.neha}>{t.g1}</Msg><Msg time="6:44 pm" out read>{t.g2}</Msg></>
+          ) : (
+            <><Msg time="6:41 pm" out read>{t.m1}</Msg><Msg time="6:44 pm">{t.m2}</Msg></>
+          )}
+          <div className="flex flex-col gap-[3px]">
+            <Msg time={at} from={from} tail={false}>{group ? t.inviteGroup : t.invite}</Msg>
+            {today ? (
+              <Bubble time={at} className={wide}><FileToday name="Wedding Invitation.apk" meta="12 MB · APK" kind="APK" onClick={() => go("a2")} /></Bubble>
+            ) : after ? (
+              <Msg time={at}><span className="text-text-2 italic"><Glyph name="blocked" size={16} className="mr-1.5 inline-block align-[-2px]" />{t.deleted}</span></Msg>
+            ) : sc.file === "safe" ? (
+              <>
+                <Bubble time={at} tail={false} className={wide}><div className="p-1 pb-[calc(8px+14px*var(--ts))]"><Tap onClick={plain} className={card}><WeddingCard alt={t.photo} /></Tap></div></Bubble>
+                <Bubble time={at} tail={false} className={wide}><FileToday name={fileName("safe")} meta={`${SIZE.safe} · PDF`} kind="PDF" onClick={plain} /></Bubble>
+                <Bubble time={at} className={wide}>
+                  <div className="p-1 pb-[calc(8px+14px*var(--ts))]"><Tap onClick={plain} className={card}>
+                    <WeddingCard alt={t.video} />
+                    <span className="absolute inset-0 grid place-items-center"><span className="grid size-12 place-items-center rounded-full bg-black/60 text-white"><Glyph name="play" /></span></span>
+                    <span className="t-time absolute bottom-2 left-2 rounded bg-black/60 px-1 text-white">0:24</span>
+                  </Tap></div>
+                </Bubble>
+              </>
+            ) : (
+              <div className={`relative self-start rounded-[17px] bg-in ${wide}`}><Tail /><div className="relative"><FileChecked time={at} onClick={() => go(sc.net === "offline" ? "b-offline" : "b2")} /></div></div>
+            )}
+          </div>
+          {after && group && <Msg time="8:06 pm" out>{f(sc.via === "sms" ? "warnGroupMsgSms" : "warnGroupMsg")}</Msg>}
+          {sc.asked === "yes" && !after && !today && <Msg time="8:06 pm" out>{t.askedForPhoto}</Msg>}
+        </div>
+      </div>
+
+      <div aria-hidden="true" className="veil veil-top" />
+      <header className="absolute inset-x-0 top-[calc(var(--sb)-5px)] z-[2] flex items-center px-[18px]">
+        <Tap aria-label={t.back} onClick={na} className="capsule grid size-11 shrink-0 place-items-center rounded-full"><Glyph name="back" className="-ml-0.5" /></Tap>
+        <span className="ml-2"><Avatar group={group} /></span>
+        <h1 className="mx-2 min-w-0 flex-1">
+          <span className="t-head block truncate font-[570]! text-[calc(16px*var(--ts))]! leading-[calc(20px*var(--ts))]!">{group ? FAMILY : t.rohanSon}</span>
+          <span className="t-meta block truncate leading-[calc(16px*var(--ts))]!">{group ? t.familyMembers : t.online}</span>
         </h1>
-        <div className="flex">
-          {!group && size === "100" && <IconBtn icon="videocam" label={t.videoCall} onClick={na} className="-mr-2" />}
-          <IconBtn icon="call" size={22} label={t.voiceCall} onClick={na} className="-mr-2" />
-          <IconBtn icon="more_vert" label={t.more} onClick={na} />
+        <div className="capsule flex shrink-0 rounded-full px-1.5">
+          <Tap aria-label={t.videoCall} onClick={na} className="grid size-11 place-items-center"><Glyph name="video" size={25} /></Tap>
+          <Tap aria-label={t.voiceCall} onClick={na} className="grid size-11 place-items-center"><Glyph name="phone" size={21} /></Tap>
         </div>
       </header>
 
-      {/* column-reverse opens the chat at its newest message */}
-      <Scroll className="mt-[60px] flex flex-col-reverse">
-        <div className="flex min-h-full shrink-0 flex-col justify-end px-4 pt-4 pb-2">
-          <p className="t-time mb-2 self-center rounded-lg bg-in px-3 py-1 text-text-2">{t.today}</p>
-          <div className="flex flex-col gap-2">
-            {group ? (
-              <><Bubble time="6:41 pm" from={t.neha}><Text>{t.g1}</Text></Bubble><Bubble time="6:44 pm" out><Text>{t.g2}</Text></Bubble></>
-            ) : (
-              <><Bubble time="6:41 pm" out><Text>{t.m1}</Text></Bubble><Bubble time="6:44 pm"><Text>{t.m2}</Text></Bubble></>
-            )}
-            <div className="flex flex-col gap-1">
-              <Bubble time={at} from={from}><Text>{group ? t.inviteGroup : t.invite}</Text></Bubble>
-              {today ? (
-                <Bubble time={at} tail={false} className="w-[86%]"><FileToday name="Wedding Invitation.apk" meta="12 MB · APK" onClick={() => go("a2")} /></Bubble>
-              ) : after ? (
-                <Bubble time={at} tail={false} className="w-[86%]">
-                  <p className="t-body flex gap-2 px-3 pt-3 text-text-2"><Icon name="block" size={20} className="mt-[1px]" /><span>{t.deleted}</span></p>
-                </Bubble>
-              ) : sc.file === "safe" ? (
-                <>
-                  <Bubble time={at} tail={false} className="w-[86%]">
-                    <Tap onClick={plain} className="m-1 mb-0 block w-[calc(100%-8px)] overflow-hidden rounded-md"><WeddingCard alt={t.photo} /></Tap>
-                  </Bubble>
-                  <Bubble time={at} tail={false} className="w-[86%]"><FileToday pdf name={fileName("safe")} meta={`${SIZE.safe} · PDF`} onClick={plain} /></Bubble>
-                  <Bubble time={at} tail={false} className="w-[86%]">
-                    <Tap onClick={plain} className="m-1 mb-0 block w-[calc(100%-8px)] overflow-hidden rounded-md">
-                      <WeddingCard alt={t.video} />
-                      <span className="absolute inset-0 grid place-items-center"><span className="grid size-12 place-items-center rounded-full bg-black/60 text-white"><Icon name="play_arrow" /></span></span>
-                      <span className="t-time absolute bottom-2 left-2 rounded bg-black/60 px-1 text-white">0:24</span>
-                    </Tap>
-                  </Bubble>
-                </>
-              ) : (
-                <Bubble time={at} tail={false} className="w-[86%]"><FileChecked onClick={() => go(sc.net === "offline" ? "b-offline" : "b2")} /></Bubble>
-              )}
-            </div>
-            {after && group && <Bubble time="8:06 pm" out><Text>{f(sc.via === "sms" ? "warnGroupMsgSms" : "warnGroupMsg")}</Text></Bubble>}
-            {sc.asked === "yes" && !after && !today && <Bubble time="8:06 pm" out><Text>{t.askedForPhoto}</Text></Bubble>}
-          </div>
+      <div className="absolute inset-x-0 bottom-[calc(var(--nb)+5px)] z-[2] flex items-center gap-1 px-3">
+        <GlassBtn icon="plus" label={t.attach} onClick={na} />
+        <div className="capsule mx-0.5 flex h-10 min-w-0 flex-1 items-center rounded-[20px]">
+          <button type="button" onClick={na} aria-label={t.message} className="-my-0.5 h-11 min-w-0 flex-1" />
+          <Tap aria-label={t.emoji} onClick={na} className="-my-0.5 grid size-11 shrink-0 place-items-center"><Glyph name="sticker" size={22} /></Tap>
         </div>
-      </Scroll>
-
-      <div className="flex shrink-0 items-end gap-1 px-2 pt-1 pb-2">
-        <div className="flex min-h-12 min-w-0 flex-1 items-center rounded-[24px] bg-in">
-          <IconBtn icon="mood" label={t.emoji} onClick={na} className="text-text-2" />
-          <button type="button" onClick={na} className="t-body min-h-12 min-w-0 flex-1 truncate text-left text-text-2">{t.message}</button>
-          <IconBtn icon="attach_file" label={t.attach} onClick={na} className="-mr-2 text-text-2" />
-          <IconBtn icon="photo_camera" label={t.camera} onClick={na} className="text-text-2" />
-        </div>
-        <IconBtn icon="mic" label={t.record} onClick={na} className="bg-brand text-on-brand" />
+        <GlassBtn icon="camera" label={t.camera} size={23} onClick={na} />
+        <GlassBtn icon="mic" label={t.record} size={21} onClick={na} className="bg-brand text-on-brand" />
       </div>
-    </Page>
+    </div>
   );
 }

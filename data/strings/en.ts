@@ -1,7 +1,7 @@
 export const en = {
   // Chat
   back: "Back",
-  today: "Today",
+  online: "online", encrypted: "Messages and calls are end-to-end encrypted. Only people in this chat can read, listen to, or share them.", learnMore: "Learn more", today: "Today",
   rohanSon: "Rohan (son)",
   rohan: "Rohan",
   neha: "Neha",

@@ -1,7 +1,6 @@
 "use client";
 import { AnimatePresence, motion, useIsPresent } from "framer-motion";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { Icon } from "@/components/Icon";
 import { STEPS, type Scenario } from "@/data/flows";
 import { EnvCtx, makeF, STRINGS, useEnv, type Env, type Go, type Prefs } from "@/lib/proto";
 import { AskSheet, CheckSheet, MissedSheet, OfflineSheet, SmsSheet, WaitSheet, YesSheet } from "./BSheets";
@@ -10,6 +9,7 @@ import { FirstHour, NetSheet, PrivacyScreen } from "./CScreens";
 import { ChatScreen } from "./Chat";
 import { ChatListScreen, ChooseScreen, DevicesScreen, MoneyScreen, PinScreen, SecureDone, SecureScreen, SmsThread, TellScreen, WasThisYou, YesISent } from "./DScreens";
 import { AppInfoScreen, CallScreen, InstallScreen } from "./System";
+import { StatusIcons } from "./ios";
 import { EASE, Scrim } from "./ui";
 
 const noop = () => {};
@@ -65,9 +65,9 @@ const CLOSE_TO: Record<string, string> = { "c-net": "c1" };
 
 function StatusBar({ time, offline }: { time: string; offline: boolean }) {
   return (
-    <div aria-hidden="true" className="statusbar pointer-events-none absolute inset-x-0 top-0 z-10 flex h-9 items-center justify-between pr-6 pl-7 text-[13px] font-medium">
-      <span>{time}</span>
-      <span className="flex items-center gap-1">{!offline && <Icon name="wifi" size={16} />}<Icon name="signal_cellular_alt" size={16} /><Icon name="battery_full_alt" size={16} /></span>
+    <div aria-hidden="true" className="statusbar pointer-events-none absolute inset-x-0 top-0 z-10 flex h-[62px] items-center justify-between text-[17px] leading-[22px] font-semibold">
+      <span className="w-[138px] pt-0.5 pl-2 text-center">{time}</span>
+      <span className="flex w-[138px] justify-center pt-0.5 pr-2"><StatusIcons offline={offline} /></span>
     </div>
   );
 }
@@ -127,7 +127,7 @@ export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, 
             )}
           </AnimatePresence>
         </div>
-        <div aria-hidden="true" className="navbar absolute inset-x-0 bottom-2 z-[45] mx-auto h-1 w-28 rounded-full bg-text opacity-80" />
+        <div aria-hidden="true" className="navbar pointer-events-none absolute inset-x-0 bottom-2 z-[45] mx-auto h-[5px] w-36 rounded-full bg-white" />
       </div>
     </EnvCtx.Provider>
   );

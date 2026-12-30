@@ -1,7 +1,7 @@
 import type { Strings } from "./en";
 // Drafted by Claude. Must be checked by a native speaker (see docs/TRANSLATIONS.md).
 export const kn: Strings = {
-  back: "ಹಿಂದೆ", today: "ಇಂದು", rohanSon: "ರೋಹನ್ (ಮಗ)", rohan: "ರೋಹನ್", neha: "ನೇಹಾ",
+  back: "ಹಿಂದೆ", online: "ಆನ್‌ಲೈನ್", encrypted: "ಸಂದೇಶಗಳು ಮತ್ತು ಕರೆಗಳು ಎಂಡ್-ಟು-ಎಂಡ್ ಎನ್‌ಕ್ರಿಪ್ಟ್ ಆಗಿವೆ. ಈ ಚಾಟ್‌ನಲ್ಲಿರುವವರು ಮಾತ್ರ ಅವನ್ನು ಓದಬಹುದು, ಕೇಳಬಹುದು ಅಥವಾ ಹಂಚಿಕೊಳ್ಳಬಹುದು.", learnMore: "ಇನ್ನಷ್ಟು ತಿಳಿಯಿರಿ", today: "ಇಂದು", rohanSon: "ರೋಹನ್ (ಮಗ)", rohan: "ರೋಹನ್", neha: "ನೇಹಾ",
   familyMembers: "ರೋಹನ್, ನೇಹಾ, ಅಮ್ಮ, ಇನ್ನೂ 21 ಜನ",
   m1: "ತಲುಪಿದೆಯಾ?", m2: "ಹೌದು ಅಪ್ಪ, ಈಗಷ್ಟೇ. ನಾಳೆ ಫೋನ್ ಮಾಡ್ತೀನಿ.",
   g1: "ಎಲ್ಲರೂ ಟಿಕೆಟ್ ಬುಕ್ ಮಾಡಿದ್ದೀರಾ?", g2: "ಆಗಿದೆ. ಶುಕ್ರವಾರ ಬೆಳಗ್ಗೆ ತಲುಪುತ್ತೇವೆ.",

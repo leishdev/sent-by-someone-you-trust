@@ -20,8 +20,8 @@ function Card({ card }: { card: StateCard }) {
   }, []);
   return (
     <Link prefetch={false} href={stepHref(card.step, card.sc)} className="group block w-[150px] min-[400px]:w-[180px]">
-      <div ref={ref} aria-hidden="true" inert className="h-[325px] w-[150px] overflow-hidden rounded-[18px] bg-line ring-1 ring-ink/15 group-hover:ring-2 group-hover:ring-ink min-[400px]:h-[390px] min-[400px]:w-[180px] min-[400px]:rounded-[22px]">
-        <div className="h-[780px] w-[360px] origin-top-left scale-[0.41667] min-[400px]:scale-50">{near && <AppScreen step={card.step} sc={sc} still {...prefs} />}</div>
+      <div ref={ref} aria-hidden="true" inert className="h-[326px] w-[150px] overflow-hidden rounded-[18px] bg-line ring-1 ring-ink/15 group-hover:ring-2 group-hover:ring-ink min-[400px]:h-[391px] min-[400px]:w-[180px] min-[400px]:rounded-[22px]">
+        <div className="h-[874px] w-[402px] origin-top-left scale-[0.37313] min-[400px]:scale-[0.44776]">{near && <AppScreen step={card.step} sc={sc} still {...prefs} />}</div>
       </div>
       <p className="mt-3 text-sm leading-[19px] font-medium">{card.label}</p>
       {card.edge && <p className="mt-0.5 text-sm text-ink-2">Edge state {card.edge}</p>}

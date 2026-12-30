@@ -2,7 +2,7 @@
 import { launch } from "chrome-launcher";
 import lighthouse from "lighthouse";
 import { chromium } from "@playwright/test";
-const base = process.env.BASE ?? "http://localhost:4310";
+const base = process.env.BASE ?? "http://localhost:4391";
 const chrome = await launch({ chromePath: process.env.CHROME_PATH ?? chromium.executablePath(), chromeFlags: ["--headless=new"] });
 for (const u of (process.argv[2] ?? "/,/app/b/b1,/blueprint,/states").split(",")) {
   const { lhr } = await lighthouse(base + u, { port: chrome.port, output: "json", logLevel: "error" });

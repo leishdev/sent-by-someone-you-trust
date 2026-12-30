@@ -1,7 +1,7 @@
 // Makes the PNG icons and the share image. Needs the site running at BASE.
 import { chromium } from "@playwright/test";
 import { readFileSync } from "node:fs";
-const base = process.env.BASE ?? "http://localhost:4310";
+const base = process.env.BASE ?? "http://localhost:4391";
 const b = await chromium.launch();
 const svg = readFileSync("public/icon.svg", "utf8");
 for (const s of [192, 512]) {

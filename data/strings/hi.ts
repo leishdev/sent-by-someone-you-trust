@@ -1,7 +1,7 @@
 import type { Strings } from "./en";
 // Drafted by Claude. Must be checked by a native speaker (see docs/TRANSLATIONS.md).
 export const hi: Strings = {
-  back: "वापस", today: "आज", rohanSon: "रोहन (बेटा)", rohan: "रोहन", neha: "नेहा",
+  back: "वापस", online: "ऑनलाइन", encrypted: "मैसेज और कॉल एंड-टू-एंड एन्क्रिप्टेड हैं। सिर्फ़ इस चैट के लोग इन्हें पढ़, सुन या शेयर कर सकते हैं।", learnMore: "और जानें", today: "आज", rohanSon: "रोहन (बेटा)", rohan: "रोहन", neha: "नेहा",
   familyMembers: "रोहन, नेहा, मम्मी, 21 और लोग",
   m1: "पहुँच गए?", m2: "हाँ पापा, अभी पहुँचा। कल फ़ोन करूँगा।",
   g1: "सबने टिकट बुक कर लिए?", g2: "हो गए। शुक्रवार सुबह पहुँचेंगे।",

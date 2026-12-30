@@ -6,7 +6,7 @@ import { AppScreen } from "@/components/app/AppScreen";
 import { Controls } from "@/components/Controls";
 import { Icon } from "@/components/Icon";
 import { PhoneStage } from "@/components/PhoneStage";
-import { DISCLAIMER } from "@/components/Site";
+import { APK_NOTE, DISCLAIMER } from "@/components/Site";
 import { DEFAULTS, STEPS, stepHref, type Scenario } from "@/data/flows";
 import { scenarioFromQuery, usePrefs, type Go } from "@/lib/proto";
 
@@ -38,22 +38,22 @@ export function Prototype() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="stone min-h-dvh lg:grid lg:h-dvh lg:grid-cols-[1fr_360px] lg:overflow-hidden">
-        <main className="flex flex-col items-center lg:h-dvh lg:justify-center">
-          <div className="stage-live">
+      <div className="min-h-dvh bg-paper lg:grid lg:h-dvh lg:grid-cols-[1fr_360px] lg:overflow-hidden">
+        <main className="flex flex-col items-center min-[600px]:min-h-dvh min-[600px]:gap-8 min-[600px]:pt-10">
+          <div className="stage-live rise">
             <PhoneStage><AppScreen step={step} sc={sc} go={go} {...prefs} /></PhoneStage>
           </div>
-          <p className="hidden max-w-[460px] px-6 pb-6 text-center text-sm text-ink-2 min-[600px]:block">{DISCLAIMER}</p>
+          <div className="rise-late hidden px-6 pb-4 text-center text-[13px] leading-[18px] text-ink-2 min-[600px]:block"><p>{APK_NOTE}</p><p>{DISCLAIMER}</p></div>
         </main>
-        <aside aria-label="Prototype controls" className="hidden bg-paper p-6 min-[600px]:block max-lg:mx-auto max-lg:max-w-[560px] max-lg:rounded-t-3xl lg:h-dvh lg:overflow-y-auto">
+        <aside aria-label="Prototype controls" className="rise-late hidden border-line bg-paper p-6 lg:border-l min-[600px]:block max-lg:mx-auto max-lg:max-w-[560px] max-lg:rounded-t-3xl lg:h-dvh lg:overflow-y-auto">
           <Controls step={step} sc={sc} go={go} />
         </aside>
       </div>
 
       {/* Phones: a chip where the status bar would be, so it never covers the app */}
       <button type="button" onClick={() => setOpen(true)} aria-haspopup="dialog" aria-label="Prototype controls"
-        className="fixed top-0 left-1/2 z-[60] grid h-12 -translate-x-1/2 place-items-center px-3 text-white outline-offset-[-4px] min-[600px]:hidden">
-        <span className="flex h-7 items-center gap-1.5 rounded-full bg-ink pr-3 pl-2.5 text-[13px] font-medium"><Icon name="tune" size={16} />Prototype</span>
+        className="fixed top-[env(safe-area-inset-top)] left-1/2 z-[60] grid h-12 -translate-x-1/2 place-items-center px-3 text-white outline-offset-[-4px] min-[600px]:hidden">
+        <span className="flex h-7 items-center gap-1.5 rounded-full bg-[#2c2c2e] pr-3 pl-2.5 text-[13px] font-medium"><Icon name="tune" size={16} />Prototype</span>
       </button>
       <AnimatePresence>{open && <MobileSheet key="m" onClose={() => setOpen(false)}><Controls step={step} sc={sc} go={go} onPick={() => setOpen(false)} /><p className="pt-4 text-sm text-ink-2">{DISCLAIMER}</p></MobileSheet>}</AnimatePresence>
     </MotionConfig>

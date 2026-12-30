@@ -2,7 +2,7 @@
 import { chromium } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 const out = process.argv[2]; mkdirSync(out, { recursive: true });
-const base = process.env.BASE ?? "http://localhost:4310";
+const base = process.env.BASE ?? "http://localhost:4391";
 const b = await chromium.launch();
 const jobs = [];
 const states = (name, q) => jobs.push(async () => {

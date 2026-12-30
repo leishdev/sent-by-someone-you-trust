@@ -10,3 +10,4 @@ playwright-report
 # Private: real chats and side-by-side comparisons
 /reference/
 /review/
+.next-pid

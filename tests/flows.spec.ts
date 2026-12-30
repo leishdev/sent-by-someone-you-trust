@@ -159,16 +159,16 @@ test("keyboard: sheet traps focus, Escape closes it", async ({ page }) => {
   await page.keyboard.press("Escape"); await at(page, "b1");
   await expect(phone(page).getByRole("dialog")).toHaveCount(0);
 });
-test("phone straightens on hover and rests tilted", async ({ page }) => {
-  await page.goto("/app/b/b1"); await page.mouse.move(5, 5); await page.waitForTimeout(700);
-  const tf = () => page.locator(".device").evaluate((e) => getComputedStyle(e).transform);
-  expect(await tf()).toContain("matrix3d");
-  await page.locator(".screen").hover(); await page.waitForTimeout(600); expect(await tf()).toBe("none");
+test("phone never moves or tilts", async ({ page }) => {
+  await page.goto("/app/b/b1"); await page.waitForTimeout(900);
+  const box = () => page.locator(".device").boundingBox();
+  const before = await box(); await page.mouse.move(5, 5); await page.mouse.move(400, 300); await page.locator(".screen").hover(); await page.waitForTimeout(500);
+  expect(await box()).toEqual(before); expect(await page.locator(".device").evaluate((e) => getComputedStyle(e).transform)).toBe("none");
 });
 test("back button follows the flow, settings persist", async ({ page }) => {
   await page.goto("/app/b/b1"); await tap(page, /Tap to check/); await at(page, "b2"); await page.goBack(); await at(page, "b1");
-  await page.getByRole("radio", { name: "Dark" }).click(); await page.reload();
-  await expect(phone(page)).toHaveAttribute("data-theme", "dark");
+  await page.getByRole("radio", { name: "130%" }).click(); await page.reload();
+  await expect(phone(page)).toHaveAttribute("data-size", "130");
 });
 test("phone view: full screen, controls sheet", async ({ browser }) => {
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, baseURL: test.info().project.use.baseURL });

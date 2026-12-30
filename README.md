@@ -11,7 +11,7 @@ Unofficial concept by Leishemba Kanglei. Not affiliated with WhatsApp, Meta or G
 ```
 npm install
 npm run build
-npx next start -p 4310
+npx next start -p 4391
 ```
 `npm run dev` works too. Tests: `npx playwright install chromium`, then `npx playwright test` with a build in place.
 

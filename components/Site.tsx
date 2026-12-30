@@ -1,5 +1,6 @@
 import Link from "next/link";
-export const DISCLAIMER = "Unofficial concept by Leishemba Kanglei. Not affiliated with WhatsApp, Meta or Google.";
+export const DISCLAIMER = "Unofficial concept by Leishemba Kanglei. Not affiliated with WhatsApp, Meta or Apple.";
+export const APK_NOTE = "Shown on iPhone. The scam file itself only runs on Android.";
 export const FIGMA = "https://www.figma.com/design/CN6E7ZYJO1IU2CcrNT6QIH";
 export const SITE = "https://sent-by-someone-you-trust.vercel.app";
 
@@ -34,7 +35,7 @@ export function Heading({ children, second, level = 1 }: { children: string; sec
   return (
     <H className={level === 1 ? "text-[40px] leading-[44px] font-medium tracking-[-0.03em] sm:text-[56px] sm:leading-[60px]" : "text-[28px] leading-[34px] font-medium tracking-[-0.02em] sm:text-[36px] sm:leading-[42px]"}>
       {children}
-      {second && <span className="mt-1 block font-serif font-normal tracking-[-0.01em] text-ink-2 italic">{second}</span>}
+      {second && <span className="mt-1 block text-ink-2">{second}</span>}
     </H>
   );
 }

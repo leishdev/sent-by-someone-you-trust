@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { HubPhone } from "@/components/HubPhone";
 import { Icon } from "@/components/Icon";
-import { DISCLAIMER, Footer, Heading, SiteNav } from "@/components/Site";
+import { APK_NOTE, DISCLAIMER, Footer, Heading, SiteNav } from "@/components/Site";
 import { FLOWS, stepHref, type FlowId } from "@/data/flows";
 
 export default function Hub() {
   return (
     <>
       <main>
-      <div className="stone overflow-hidden">
+      <div className="overflow-hidden">
         <SiteNav here="/" />
         <div className="hero mx-auto grid max-w-[1280px] items-center px-6 sm:px-10 lg:grid-cols-[minmax(0,1fr)_520px] lg:gap-8">
           <div className="pt-8 lg:py-16">
@@ -21,9 +21,9 @@ export default function Hub() {
               <Link href="/blueprint" className="flex min-h-12 items-center rounded-full px-5 font-medium hover:bg-ink/5 max-[480px]:px-0">See the blueprint</Link>
             </div>
           </div>
-          <div className="hub-phone flex flex-col items-center">
+          <div className="hub-phone rise flex flex-col items-center gap-10 py-10">
             <HubPhone />
-            <p className="max-w-[44ch] pb-10 text-center text-sm text-ink-2">{DISCLAIMER}</p>
+            <div className="max-w-[44ch] text-center text-sm text-ink-2"><p>{APK_NOTE}</p><p className="mt-1">{DISCLAIMER}</p></div>
           </div>
         </div>
       </div>

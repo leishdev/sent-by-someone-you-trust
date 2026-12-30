@@ -12,7 +12,7 @@ export function Segments<T extends string>({ label, value, options, onChange, hi
       <div className="flex rounded-xl bg-ink/7 p-1">
         {options.map((o) => (
           <button key={o.id} type="button" role="radio" aria-checked={o.id === value} onClick={() => onChange(o.id)}
-            className={`min-h-10 flex-1 rounded-lg px-2 text-sm transition-colors ${o.id === value ? "bg-white font-medium text-ink shadow-[0_1px_2px_rgb(29_27_24/0.16)]" : "text-ink-2 hover:text-ink"}`}>{o.label}</button>
+            className={`min-h-10 flex-1 rounded-lg px-2 text-sm transition-colors ${o.id === value ? "bg-white font-medium text-ink shadow-[0_1px_2px_rgb(29_27_24/0.16)]" : "text-ink"}`}>{o.label}</button>
         ))}
       </div>
     </div>
@@ -24,7 +24,6 @@ export function DisplayControls() {
   return (
     <div className="flex flex-col gap-4">
       <Segments label="Language" value={p.lang} options={LANGS} onChange={(lang) => setPrefs({ lang })} />
-      <Segments label="Appearance" value={p.theme} options={[{ id: "light", label: "Light" }, { id: "dark", label: "Dark" }]} onChange={(theme) => setPrefs({ theme })} />
       <Segments label="Text size" value={p.size} options={[{ id: "100", label: "100%" }, { id: "130", label: "130%" }]} onChange={(size) => setPrefs({ size })} />
     </div>
   );

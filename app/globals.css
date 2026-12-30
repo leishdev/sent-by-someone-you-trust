@@ -1,67 +1,42 @@
 @import "tailwindcss";
 
-/* ---------- App tokens (inside the phone) ---------- */
+/* ---------- App tokens: WhatsApp for iPhone, dark. Sources and measurements in docs/WHATSAPP-SPEC.md ---------- */
 .app {
-  --bg: #ffffff;
-  --bg-2: #f0f2f5;
-  --sheet: #ffffff;
-  --bg-chat: #efeae2;
-  --bubble-in: #ffffff;
-  --bubble-out: #d9fdd3;
-  --inset: #f5f6f6;
-  --text: #111b21;
-  --text-2: #54656f;
-  --meta-out: #4b6358;
-  --divider: #e9edef;
-  --brand: #008069;
-  --on-brand: #ffffff;
-  --brand-tonal: #e0f2ec;
-  --on-brand-tonal: #00604f;
-  --caution-bg: #fff4d6;
-  --caution-text: #7a4a00;
-  --danger: #c62828;
-  --success-bg: #e7f6ec;
-  --success-text: #0b6b3a;
-  --scrim: rgb(11 20 26 / 0.5);
-  --ripple: rgb(17 27 33 / 0.08);
+  --bg: #0a0a0a;
+  --bg-2: #1c1c1e;
+  --sheet: #1c1c1e;
+  --bg-chat: #0a0a0a;
+  --bubble-in: #242626;
+  --bubble-out: #104d36;
+  --inset: #333535;
+  --notice: #171717;
+  --glass: rgb(29 29 29 / 0.92);
+  --glass-line: rgb(255 255 255 / 0.13);
+  --text: #fafafa;
+  --text-2: #a0a4a6;
+  --meta-out: #9fc2b2;
+  --divider: #2c2c2e;
+  --brand: #21c063;
+  --on-brand: #0a0a0a;
+  --brand-tonal: #2c2c2e;
+  --on-brand-tonal: #fafafa;
+  --caution-bg: #3a3222;
+  --caution-text: #e6c989;
+  --danger: #ff6961;
+  --success-bg: #15301f;
+  --success-text: #7fd6a0;
+  --scrim: rgb(0 0 0 / 0.55);
   --ts: 1;
-  color-scheme: light;
-}
-.app[data-theme="dark"] {
-  --bg: #0b141a;
-  --bg-2: #1f2c33;
-  --sheet: #162127;
-  --bg-chat: #0b141a;
-  --bubble-in: #202c33;
-  --bubble-out: #005c4b;
-  --inset: #1a242a;
-  --text: #e9edef;
-  --text-2: #8696a0;
-  --meta-out: #b5d3cb;
-  --divider: #222d34;
-  --brand: #00a884;
-  --on-brand: #0b141a;
-  --brand-tonal: #103529;
-  --on-brand-tonal: #7fdcc2;
-  --caution-bg: #3a2d10;
-  --caution-text: #ffd687;
-  --danger: #ff8a80;
-  --success-bg: #12321f;
-  --success-text: #8fdcab;
-  --scrim: rgb(0 0 0 / 0.64);
-  --ripple: rgb(233 237 239 / 0.1);
   color-scheme: dark;
 }
 .app[data-size="130"] { --ts: 1.3; }
 
 /* ---------- Prototype shell tokens (hub, blueprint, controls) ---------- */
 :root {
-  --ink: #1d1b18;
-  --ink-2: #575249;
-  --paper: #faf9f6;
-  --stone-1: #f1eee8;
-  --stone-2: #d6cfc3;
-  --line: #ddd7cc;
+  --ink: #1d1d1f;
+  --ink-2: #6e6e73;
+  --paper: #f5f5f7;
+  --line: #d2d2d7;
   --go: #0b6b3a;
   --go-bg: #e4f1e6;
   --stop: #b3261e;
@@ -74,6 +49,7 @@
   --color-bg: var(--bg);
   --color-bg-2: var(--bg-2);
   --color-sheet: var(--sheet);
+  --color-notice: var(--notice);
   --color-chat: var(--bg-chat);
   --color-in: var(--bubble-in);
   --color-out: var(--bubble-out);
@@ -101,13 +77,12 @@
   --color-stop-bg: var(--stop-bg);
   --color-type: var(--type);
   --color-type-bg: var(--type-bg);
-  --font-sans: var(--font-geist), system-ui, sans-serif;
-  --font-serif: var(--font-instrument), Georgia, serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), var(--font-deva), var(--font-knda), sans-serif;
 }
 
 @layer base {
   html { background: var(--paper); color: var(--ink); -webkit-text-size-adjust: 100%; }
-  body { font-family: var(--font-geist), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), var(--font-deva), var(--font-knda), sans-serif; letter-spacing: -0.011em; -webkit-font-smoothing: antialiased; }
   button { cursor: pointer; }
   h1, h2, h3 { text-wrap: balance; }
   p, li { text-wrap: pretty; }
@@ -116,71 +91,110 @@
 
 /* ---------- App type scale (sp), scales with the text-size setting ---------- */
 @layer components {
-  .app { font-family: var(--font-roboto), var(--font-deva), var(--font-knda), sans-serif; color: var(--text); }
+  .app { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", var(--font-inter), var(--font-deva), var(--font-knda), sans-serif; letter-spacing: -0.01em; color: var(--text); }
+  /* Safari has the real SF, which sets its own spacing */
+  @supports (font: -apple-system-body) { .app { letter-spacing: normal; } }
+  .app:lang(hi), .app:lang(kn) { letter-spacing: normal; }
   .app :focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
   .app [tabindex="-1"]:focus-visible { outline: none; }
-  .t-title { font-size: calc(22px * var(--ts)); line-height: calc(28px * var(--ts)); font-weight: 500; text-wrap: balance; }
-  .t-head { font-size: calc(18px * var(--ts)); line-height: calc(24px * var(--ts)); font-weight: 500; text-wrap: balance; }
-  .t-body { font-size: calc(16px * var(--ts)); line-height: calc(22px * var(--ts)); text-wrap: pretty; }
-  .t-btn { font-size: calc(16px * var(--ts)); line-height: calc(20px * var(--ts)); font-weight: 500; text-wrap: balance; }
+  .t-title { font-size: calc(22px * var(--ts)); line-height: calc(28px * var(--ts)); font-weight: 700; text-wrap: balance; }
+  .t-head { font-size: calc(17px * var(--ts)); line-height: calc(22px * var(--ts)); font-weight: 600; text-wrap: balance; }
+  .t-body { font-size: calc(17px * var(--ts)); line-height: calc(22px * var(--ts)); text-wrap: pretty; }
+  .t-btn { font-size: calc(17px * var(--ts)); line-height: calc(22px * var(--ts)); font-weight: 600; text-wrap: balance; }
   .t-meta { font-size: calc(13px * var(--ts)); line-height: calc(18px * var(--ts)); }
-  .t-time { font-size: calc(12px * var(--ts)); line-height: calc(16px * var(--ts)); }
-  .med { font-weight: 500; }
+  .t-time { font-size: calc(11px * var(--ts)); line-height: calc(14px * var(--ts)); }
+  .med { font-weight: 600; }
   .app:lang(hi) :is(.t-title, .t-head, .t-btn, .med), .app:lang(kn) :is(.t-title, .t-head, .t-btn, .med) { font-weight: 600; }
   .app { overflow-wrap: break-word; }
 
-  .ripple { position: relative; overflow: hidden; -webkit-tap-highlight-color: transparent; }
-  .ripple::after { content: ""; position: absolute; inset: 0; background: currentColor; opacity: 0; transition: opacity 120ms; pointer-events: none; }
-  .ripple:hover::after { opacity: 0.05; }
-  .ripple:active::after { opacity: 0.12; }
-  .ripple-dot { position: absolute; border-radius: 50%; background: currentColor; opacity: 0.16; transform: scale(0); animation: ripple 450ms ease-out forwards; pointer-events: none; }
+  /* iOS press: dim on touch down, release in 150ms */
+  .press { position: relative; -webkit-tap-highlight-color: transparent; transition: opacity 150ms; }
+  .press:active { opacity: 0.55; transition-duration: 0ms; }
 }
-@keyframes ripple { to { transform: scale(1); opacity: 0; } }
 @keyframes spin { to { transform: rotate(360deg); } }
 .spin { animation: spin 900ms linear infinite; }
 
-/* ---------- Screen and phone frame ---------- */
-.screen { --sb: 36px; --nb: 24px; position: relative; overflow: hidden; background: var(--bg); width: 360px; height: 780px; isolation: isolate; }
-.device { position: relative; width: 376px; height: 796px; transform-style: preserve-3d; }
-.device-face { position: absolute; inset: 0; border-radius: 52px; background: #0c0d0e; padding: 8px; box-shadow: inset 0 0 0 1.5px #4d4a45, inset 0 0 0 3px #161616; }
-.device-face .screen { border-radius: 44px; }
-.device-edge { position: absolute; inset: 0; border-radius: 52px; }
-.device-key { position: absolute; width: 4px; right: -3px; border-radius: 2px; background: #6f6a62; }
-.device-glass { position: absolute; inset: 8px; border-radius: 44px; pointer-events: none; z-index: 5;
-  background: linear-gradient(118deg, rgb(255 255 255 / 0.2) 0%, rgb(255 255 255 / 0.07) 26%, rgb(255 255 255 / 0) 26.3%); }
-.camera { position: absolute; z-index: 45; top: 12px; left: 50%; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #0c0d0e; box-shadow: inset 0 0 0 3px #17191b, inset 1px 1px 2px 3px #2a3340; pointer-events: none; }
-.contact { position: absolute; left: 4%; right: -6%; bottom: -30px; height: 56px; border-radius: 50%; background: radial-gradient(closest-side, rgb(54 44 30 / 0.46), rgb(54 44 30 / 0.16) 60%, transparent); filter: blur(10px); }
-.cast { position: absolute; left: 10%; right: -14%; top: 12%; bottom: -10px; border-radius: 60px; background: rgb(70 58 40 / 0.26); filter: blur(44px); }
-.stone { background: radial-gradient(120% 110% at 22% 8%, #f1eee8 0%, #e6e0d6 48%, #d6cfc3 100%); }
+/* ---------- Screen and iPhone 17 frame. 1px = 1pt: screen 402 x 874, body 432 x 904 ---------- */
+.screen { --sb: 62px; --nb: 34px; position: relative; overflow: hidden; background: var(--bg); width: 402px; height: 874px; isolation: isolate; }
+.device { position: relative; width: 432px; height: 904px; }
+.metal, .bezel, .glass, .antenna { position: absolute; }
+.metal { inset: 0; border-radius: 77px; background: linear-gradient(90deg, #232325, #77777c 0.7%, #4a4a4e 1.6%, #3a3a3d 50%, #4a4a4e 98.4%, #77777c 99.3%, #232325);
+  box-shadow: inset 0 0 0 0.75px #1a1a1c, inset 0 1.5px 0.5px #8a8a90, inset 0 -1.5px 0.5px #6a6a6f, inset 0 0 0 2.5px rgb(255 255 255 / 0.05); }
+.bezel { inset: 4px; border-radius: 73px; background: #000; box-shadow: 0 0 0 0.75px #9a9aa0, inset 0 0 0 1px #161617, inset 0 1.5px 1px rgb(255 255 255 / 0.16); }
+.glass { inset: 15px; border-radius: 62px; overflow: hidden; background: #000; }
+.island { position: absolute; z-index: 45; top: 14px; left: 50%; width: 125px; height: 37px; margin-left: -62.5px; border-radius: 19px; background: #000; pointer-events: none; }
+.island::after { content: ""; position: absolute; right: 12px; top: 12.5px; width: 12px; height: 12px; border-radius: 50%; background: #0b0d14; box-shadow: inset 0 0 0 2.5px #07080c, inset 0 0 0 4px #141a2c; }
+.speaker { position: absolute; top: 4px; left: 50%; width: 84px; height: 2.5px; margin-left: -42px; border-radius: 0 0 3px 3px; background: #29292b; }
+.antenna { inset: 0; border-radius: 77px; background:
+  linear-gradient(#1c1c1e, #1c1c1e) 0 92px / 4px 4px no-repeat, linear-gradient(#1c1c1e, #1c1c1e) 100% 92px / 4px 4px no-repeat,
+  linear-gradient(#1c1c1e, #1c1c1e) 0 808px / 4px 4px no-repeat, linear-gradient(#1c1c1e, #1c1c1e) 100% 808px / 4px 4px no-repeat; }
+.key { position: absolute; width: 5px; background: #48484c; box-shadow: inset 0.75px 0 0 #8d8d93, inset -1px 0 0 #1e1e20, inset 0 1px 0 #77777c, inset 0 -1px 0 #1a1a1c; border-radius: 2px 0 0 2px; left: -2.5px; }
+.key-action { top: 176px; height: 33px; }
+.key-up { top: 238px; height: 63px; }
+.key-down { top: 316px; height: 63px; }
+.key-side, .key-shutter { left: auto; right: -2.5px; border-radius: 0 2px 2px 0; box-shadow: inset -0.75px 0 0 #8d8d93, inset 1px 0 0 #1e1e20, inset 0 1px 0 #77777c, inset 0 -1px 0 #1a1a1c; }
+.key-side { top: 264px; height: 102px; }
+.key-shutter { top: 580px; height: 70px; right: -0.75px; }
+.shadow-contact { position: absolute; inset: 10px 12px -6px; border-radius: 70px; background: rgb(0 0 0 / 0.34); filter: blur(9px); }
+.shadow-wide { position: absolute; inset: 60px 14px -26px; border-radius: 90px; background: rgb(0 0 0 / 0.2); filter: blur(34px); }
+/* Apple's continuous corners, where the browser can draw them. Same visual radius as the round fallback. */
+@supports (corner-shape: superellipse(1.44)) {
+  .metal, .antenna { border-radius: 100px; corner-shape: superellipse(1.44); }
+  .bezel { border-radius: 95px; corner-shape: superellipse(1.44); }
+  .glass { border-radius: 80.5px; corner-shape: superellipse(1.44); }
+}
+
+/* The whole phone always fits the window with 40px clear above it and room for the note below. Real layout zoom keeps text sharp. */
 .fit { zoom: 1; }
-@media (min-width: 600px) and (max-height: 920px) { .fit { zoom: 0.9; } }
-@media (min-width: 600px) and (max-height: 830px) { .fit { zoom: 0.8; } }
-@media (min-width: 600px) and (max-height: 740px) { .fit { zoom: 0.72; } }
-.stage-pad { padding: 48px 72px 72px; }
+@media (min-width: 600px) {
+  .fit { zoom: 0.5; }
+  @media (min-height: 620px) { .fit { zoom: 0.53; } }
+  @media (min-height: 650px) { .fit { zoom: 0.565; } }
+  @media (min-height: 680px) { .fit { zoom: 0.6; } }
+  @media (min-height: 710px) { .fit { zoom: 0.63; } }
+  @media (min-height: 740px) { .fit { zoom: 0.665; } }
+  @media (min-height: 768px) { .fit { zoom: 0.695; } }
+  @media (min-height: 800px) { .fit { zoom: 0.73; } }
+  @media (min-height: 840px) { .fit { zoom: 0.775; } }
+  @media (min-height: 870px) { .fit { zoom: 0.81; } }
+  @media (min-height: 900px) { .fit { zoom: 0.84; } }
+  @media (min-height: 940px) { .fit { zoom: 0.885; } }
+  @media (min-height: 980px) { .fit { zoom: 0.93; } }
+  @media (min-height: 1044px) { .fit { zoom: 1; } }
+}
+@keyframes fade { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(12px); } }
+.rise { animation: rise 600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
+.rise-late { animation: rise 600ms 80ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards; }
 
 /* Phones: the app fills the screen, no frame. */
 @media (max-width: 599px) {
-  .stage-live { position: fixed; inset: 0; background: none; }
-  .stage-live .stage-pad { padding: 0; }
-  .stage-live .fit, .stage-live .persp { height: 100%; }
-  .stage-live .device { width: 100%; height: 100%; transform: none !important; }
-  .stage-live .device-face { padding: 0; border-radius: 0; box-shadow: none; }
-  .stage-live .screen { width: 100%; height: 100dvh; border-radius: 0; --sb: 48px; --nb: max(8px, env(safe-area-inset-bottom)); }
-  .stage-live :is(.device-edge, .device-key, .device-glass, .camera, .contact, .cast, .statusbar, .navbar) { display: none; }
+  .stage-live { position: fixed; inset: 0; animation: none; }
+  .stage-live .fit { height: 100%; }
+  .stage-live .device { width: 100%; height: 100%; }
+  .stage-live .glass { inset: 0; border-radius: 0; }
+  .stage-live .screen { width: 100%; height: 100dvh; --sb: calc(env(safe-area-inset-top) + 48px); --nb: max(8px, env(safe-area-inset-bottom)); }
+  .stage-live :is(.metal, .bezel, .antenna, .key, .island, .speaker, .shadow-contact, .shadow-wide, .statusbar, .navbar) { display: none; }
 }
+
+/* ---------- Chat glass. One blurred layer, behind the top bar. The message bar floats on the wallpaper, as in the reference. ---------- */
+.veil { position: absolute; inset-inline: 0; pointer-events: none; z-index: 1; background: rgb(10 10 10 / 0.72); }
+.veil-top { top: 0; height: calc(var(--sb) + 48px); }
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .veil { background: rgb(10 10 10 / 0.76); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+}
+.veil-top { -webkit-mask-image: linear-gradient(#000 72%, transparent); mask-image: linear-gradient(#000 72%, transparent); }
+.capsule { background: var(--glass); box-shadow: inset 0 0 0 0.75px var(--glass-line); }
+.wallpaper { background: var(--bg-chat) url("/wallpaper.svg") 0 0 / 424px 468px; }
 .noscroll { scrollbar-width: none; }
 .noscroll::-webkit-scrollbar { display: none; }
 .lazy { content-visibility: auto; contain-intrinsic-size: auto 900px; }
 
 @media (prefers-reduced-motion: reduce) {
-  .ripple-dot { display: none; }
+  .rise, .rise-late { animation-duration: 150ms; animation-name: fade; }
   .spin { animation-duration: 2.4s; }
   html { scroll-behavior: auto; }
 }
 
-/* Hub on small screens: a smaller framed phone, still usable */
-@media (max-width: 599px) {
-  .hub-phone .fit { zoom: 0.78; }
-  .hub-phone .stage-pad { padding: 40px 0 56px; }
-}
-@media (min-width: 600px) and (max-width: 1023px) { .stage-pad { padding-top: 40px; } }
+/* Home page on small screens: a smaller framed phone, still usable */
+@media (max-width: 599px) { .hub-phone .fit { zoom: 0.72; } }

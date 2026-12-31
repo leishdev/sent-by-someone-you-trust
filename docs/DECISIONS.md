@@ -47,3 +47,37 @@
 - **The service worker is gone.** It was only there for demos with poor signal, and its update check is the likeliest cause of "An unknown error occurred when fetching the script". `/sw.js` now only removes the old one.
 - **safety-feature.vercel.app is the one address.** The first address redirects to it once this version is live.
 - **On the home page the phone never holds the scroll.** In the prototype it does, but only while its content is longer than the screen.
+
+## Final pass (31 December 2026)
+Where this list and an older one disagree, this one is right.
+
+**Two spaces left on purpose**
+- **The number of people interviewed.** Set `INTERVIEWED` in `data/research.ts` and the home page and blueprint use it. Until then they say "interviews with people aged 40 to 50+".
+- **The real WhatsApp warning on Android.** Add it as a new step in Flow A, where `data/flows.ts` marks the place.
+
+**Recovery**
+- **One recovery, one file.** `data/recovery.ts` holds both parts for Papa and Rohan. Only the times, the devices and who gets told are different.
+- **The way back for Papa ends in a chat (`c-chat`) where the file is gone,** so "Done" doesn't send him back to the file.
+- **"No" and "I'm not sure" are one button.** Both lead to the same safe steps.
+- **No second question before logging out a device.** The button already names it: "Log out Chrome on Windows".
+- **Reporting online is a grey line, not a step.** It can wait until the money is safe.
+- **The space for a second choice is always kept,** so the main button is in the same place on every step.
+- **Files opened on a computer finish after part one.** The Android steps would be wrong there, and the computer needs checking by someone.
+- **On "Your phone still needs fixing" there is a pause mark and "Internet turned off".** It is not finished, so it has no tick.
+
+**Files and calls**
+- **An unusual PDF gets a calm sheet with no wait,** no mention of hacking and no "Already opened it?". Honest PDFs can have code in them, such as forms. This replaces the label-only decision above.
+- **The reminder after opening changes with the file.** "Don't install it" would be wrong for a file for computers or an archive.
+- **A call ends only when someone taps End call,** also when nobody answers.
+- **The only thing that moves by itself is the five-second wait.** The SMS reply comes when you press "Show his reply" beside the phone.
+
+**Website**
+- **Language, text size and the iPhone and Android note are under Scenarios,** to keep the Steps list short.
+- **The bar on phones is 36px taller on the few steps with a link** to what comes next.
+- **The page is called Screens and keeps the address `/states`,** so links people already have still work. Old step addresses redirect to the new ones.
+- **The toggles for linked devices and for an app that won't uninstall are gone.** Both people now have their own devices, and "It won't uninstall" is a button on the phone.
+- **Text that carries on below the edge fades out,** so no line looks cut in half.
+- **The phone changes screen before the address does.** Safari's engine sometimes left the address change waiting for seconds, and a tap must show at once.
+- **The chat fits itself from the first HTML,** so a slow connection never shows half a message.
+- **Pulling a sheet down uses about 20 lines of our own code.** The animation library sometimes missed the finger lifting, and Safari sometimes dragged the heading's text instead of the sheet.
+- **On Screens, the first phones are in the HTML and the rest appear one per frame,** so the page answers taps while it fills.

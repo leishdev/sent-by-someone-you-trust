@@ -1,8 +1,8 @@
 "use client";
 import { useEffect, useState, type ReactNode } from "react";
+import { flushSync } from "react-dom";
 import { SENT, treat, WAIT_SECONDS } from "@/data/files";
 import { useEnv } from "@/lib/proto";
-import { Glyph } from "./ios";
 import { Btn, Quote, Sheet } from "./ui";
 
 const callStep = "b3";
@@ -12,18 +12,18 @@ const Body = ({ children }: { children: ReactNode }) => <div className="t-body m
 const Acts = ({ children }: { children: ReactNode }) => <div className="mt-6 flex flex-col gap-2">{children}</div>;
 
 export function CheckSheet() {
-  const { t, f, sc, go } = useEnv();
+  const { t, sc, go } = useEnv();
   const kind = treat(sc.file).sheet ? sc.file : "apk";
   const file = SENT[kind];
-  const wait = treat(kind).wait && WAIT_SECONDS > 0;
+  const calm = file.group === "pdfcode"; // often an honest file, so no talk of hacking and no first-hour help
   return (
     <Sheet title={t[file.title!]} sub={sc.chat === "family" ? t.b2From : undefined} onClose={() => go("b1")}>
-      <Body><p>{t[file.body!]}</p><p>{t.checkFirst}</p></Body>
+      <Body><p>{t[file.body!]}</p>{!calm && <p>{t.checkFirst}</p>}</Body>
       <Acts>
         <Btn icon="call" onClick={() => go(callStep, { via: "call" })}>{t.callRohan}</Btn>
         <Btn kind="tonal" icon="message" onClick={() => go("b-sms", { via: "sms" })}>{t.smsRohan}</Btn>
-        <Btn kind="text" onClick={() => go(wait ? "b-wait" : "b-handoff")}>{wait ? f("openAnywayWait", WAIT_SECONDS) : t.openAnyway}</Btn>
-        <Btn kind="danger" onClick={() => go("c1")}>{t.alreadyOpened}</Btn>
+        <Btn kind="text" onClick={() => go(treat(kind).wait && WAIT_SECONDS > 0 ? "b-wait" : "b-handoff")}>{t.openAnyway}</Btn>
+        {!calm && <Btn kind="danger" onClick={() => go("c-internet")}>{t.alreadyOpened}</Btn>}
       </Acts>
     </Sheet>
   );
@@ -56,36 +56,27 @@ export function MissedSheet() {
   );
 }
 
-export function OfflineSheet() {
-  const { t, go, sc, toast } = useEnv();
-  const [tries, setTries] = useState(0);
+export function NoSignalSheet() {
+  const { t, go } = useEnv();
   return (
     <Sheet title={t.offTitle} onClose={() => go("b1")}>
       <Body>{t.offBody}</Body>
-      <Acts>
-        <Btn onClick={() => { if (tries || sc.net === "online") go("b2", { net: "online" }); else { setTries(1); toast(t.offStill); } }}>{t.tryAgain}</Btn>
-        <Btn kind="text" onClick={() => go("b1")}>{t.okClose}</Btn>
-      </Acts>
+      <Acts><Btn onClick={() => go("b1")}>{t.okClose}</Btn></Acts>
     </Sheet>
   );
 }
 
+/** Waits for as long as it takes. "Show his reply" is beside the phone, or in the bar on a phone. */
 export function SmsSheet() {
-  const { t, f, go, step, still } = useEnv();
+  const { t, f, go, step } = useEnv();
   const replied = step === "b-reply";
-  useEffect(() => {
-    if (replied || still) return;
-    const id = setTimeout(() => go("b-reply"), 3500);
-    return () => clearTimeout(id);
-  }, [replied, still, go]);
   return (
     <Sheet title={replied ? t.smsReplyTitle : t.smsTitle} onClose={() => go("b1")}>
       <div className="mt-4 flex flex-col gap-2" aria-live="polite">
-        <Quote className="ml-10 self-end">{f("smsText")}</Quote>
-        {replied
-          ? <p className="t-body mr-10 self-start rounded-[17px] bg-[#333535] px-3 py-2">{t.smsReply}</p>
-          : <p className="t-body mt-3 flex items-start gap-2 text-text-2"><Glyph name="clock" size={20} className="mt-px" /><span>{t.smsWaiting}</span></p>}
+        <Quote sms className="ml-12 self-end">{f("smsText")}</Quote>
+        {replied && <p className="t-body mr-12 self-start rounded-[17px] bg-sms px-3 py-2">{t.smsReply}</p>}
       </div>
+      {!replied && <p className="t-body mt-4">{t.smsWaiting}</p>}
       <Acts>
         {replied ? <Btn onClick={() => go("b5", { via: "sms" })}>{t.smsNext}</Btn> : <Btn icon="call" onClick={() => go(callStep, { via: "call" })}>{t.callInstead}</Btn>}
       </Acts>
@@ -112,10 +103,14 @@ export function WaitSheet() {
   const [left, setLeft] = useState(still ? 3 : WAIT);
   useEffect(() => {
     if (still) return;
-    if (left <= 0) { go("b-handoff"); return; }
-    const id = setTimeout(() => setLeft((s) => s - 1), 1000);
-    return () => clearTimeout(id);
-  }, [left, still, go]);
+    const end = Date.now() + WAIT * 1000; // counted from the clock, so a busy phone never makes the wait longer
+    const id = setInterval(() => {
+      const s = Math.ceil((end - Date.now()) / 1000);
+      if (s > 0) return flushSync(() => setLeft(s));
+      clearInterval(id); flushSync(() => go("b-handoff"));
+    }, 200);
+    return () => clearInterval(id);
+  }, [still, go]);
   const C = 2 * Math.PI * 44;
   return (
     <Sheet title={f("waitTitle", left)} onClose={() => go("b1")}>

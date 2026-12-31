@@ -2,9 +2,10 @@ import Link from "next/link";
 import { Glyph } from "@/components/app/ios";
 import { HubPhone } from "@/components/HubPhone";
 import { APK_NOTE, Footer, Heading, SiteNav } from "@/components/Site";
+import { FINDINGS, SAMPLE } from "@/data/research";
 import { FLOWS, stepHref, type FlowId } from "@/data/flows";
 
-const STUDENT = "A student concept by Leishemba Kanglei, based on 16 survey responses and interviews with people aged 40 to 50+.";
+const STUDENT = `A student concept by Leishemba Kanglei, based on 16 survey responses and ${SAMPLE}.`;
 
 export default function Hub() {
   return (
@@ -24,14 +25,25 @@ export default function Hub() {
             </div>
             <p className="mt-8 hidden max-w-[52ch] text-[15px] leading-5 text-ink-2 lg:block">{STUDENT}</p>
           </div>
-          <div className="hub-phone rise-late flex flex-col items-center gap-8 pt-2 pb-8">
+          <div className="hub-phone flex flex-col items-center gap-8 pt-2 pb-8">
             <div className="hub-fit"><HubPhone /></div>
             <div className="-mx-4 text-center text-[13px] leading-[18px] text-ink-2"><p>{APK_NOTE}</p><p>Not affiliated with WhatsApp, Meta or Apple.</p></div>
             <p className="text-[15px] leading-5 text-balance text-ink-2 lg:hidden">{STUDENT}</p>
           </div>
         </div>
 
-        <section aria-label="Flows" className="mx-auto max-w-[1200px] px-6 pt-12 pb-20 sm:px-10 sm:pt-20 sm:pb-28">
+        <section aria-label="Research" className="mx-auto max-w-[1200px] px-6 pt-12 sm:px-10 sm:pt-24">
+          <Heading level={2}>What people told me</Heading>
+          <div aria-hidden="true" className="mt-8 hidden pb-2 text-[15px] leading-5 text-ink-2 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:pr-[33px]"><p>Finding</p><p>What it changed</p></div>
+          <ul className="mt-8 border-b border-line md:mt-0">
+            {FINDINGS.map(([a, b]) => (
+              <li key={a} className="border-t border-line py-5 text-[17px] leading-6 md:grid md:grid-cols-[2fr_3fr] md:gap-8 md:pr-[33px]"><p>{a}</p><p className="mt-1 text-ink-2 md:mt-0">{b}</p></li>
+            ))}
+          </ul>
+          <p className="mt-4 text-[15px] leading-5 text-ink-2">16 survey responses, mostly people aged 18 to 24, and {SAMPLE}.</p>
+        </section>
+
+        <section aria-label="Flows" className="mx-auto max-w-[1200px] px-6 pt-16 pb-24 sm:px-10 sm:pt-24">
           <Heading level={2}>The four flows</Heading>
           <ul className="mt-8 border-b border-line">
             {(Object.keys(FLOWS) as FlowId[]).map((f) => (

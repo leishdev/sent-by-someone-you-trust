@@ -26,8 +26,8 @@ export const LANES: Lane[] = [
       { text: "Answers one question", href: go("b4") },
       { text: "Sends two ready-made warnings", href: go("b5") },
       { text: "Taps \"Already opened it?\"", href: go("b2") },
-      { text: "Follows five steps, one at a time", kind: "new", href: go("c1") },
-      { text: "Has a dated summary to share", href: go("c3") },
+      { text: "Protects his money in four steps", kind: "new", href: go("c-internet") },
+      { text: "Checks his own WhatsApp, then has a summary to share", href: go("c-devices") },
     ] } },
   { name: "Family group", cells: {
     today: [
@@ -39,8 +39,8 @@ export const LANES: Lane[] = [
     concept: [
       { text: "Sees the same label in the group", href: go("b1", { chat: "family" }) }, null, null, null,
       { text: "24 people get a warning that blames the hack", href: go("b6") }, null,
-      { text: "Warned by SMS, as his internet is off", href: go("c2b") },
       null,
+      { text: "Warned again, once the app is gone from Papa's phone", href: go("c-tell") },
     ] } },
   { name: "Rohan", note: "Hacked sender", cells: {
     today: [
@@ -53,9 +53,9 @@ export const LANES: Lane[] = [
       { text: "Is asked \"Was this you?\"", href: go("d1") }, null,
       { text: "Answers Papa's phone call", href: go("b3") },
       { text: "Gets an SMS from Papa, with no link", href: go("d0b") },
-      { text: "Tells all 38 chats at once", href: go("d3") }, null,
-      { text: "Cuts the internet and calls his bank", href: go("d2") },
-      { text: "WhatsApp back under his control", href: go("d5") },
+      { text: "Tells all 38 chats at once", href: go("d-tell") }, null,
+      { text: "Follows the same four steps as Papa", href: go("d-internet") },
+      { text: "WhatsApp back under his control", href: go("d-done") },
     ] } },
   { name: "WhatsApp", note: "Backstage", cells: {
     today: [
@@ -64,13 +64,13 @@ export const LANES: Lane[] = [
       { text: "Keeps sending from the hacked account", kind: "fail" }, null, null, null,
     ],
     concept: [
-      { text: "Pauses sending when 38 files go out in a minute", kind: "new", href: go("d0a") },
+      { text: "Pauses sending when the same app file goes to many chats at once", kind: "new", href: go("d0a") },
       { text: "Holds the file closed", href: go("b2") }, null,
       { text: "Deletes the file, takes the report", href: go("b7") },
       { text: "Sends the warnings, retries if they fail", href: go("b-failed") },
       { text: "Waits a few seconds before handing over", href: go("b-wait") },
-      { text: "Keeps the details to read out", href: go("c2") },
-      { text: "Logs out the unknown device", href: go("d-devices") },
+      { text: "Keeps the details to read out", href: go("c-1930") },
+      { text: "Lists linked devices, so an unknown one can go", href: go("d-devices") },
     ] } },
   { name: "Android", note: "And Play Protect", cells: {
     today: [
@@ -80,16 +80,16 @@ export const LANES: Lane[] = [
     concept: [
       null, null, { text: "Places a normal phone call", href: go("b3") }, null, null,
       { text: "Installer and Play Protect still apply", href: go("b-handoff") },
-      { text: "Turns off the internet. Calls still work", href: go("c1") },
-      { text: "Removes the app", href: go("d2c") },
+      { text: "Turns off the internet. Calls still work", href: go("c-internet") },
+      { text: "Removes the app, on both phones", href: go("c-remove") },
     ] } },
   { name: "Bank", cells: {
     today: [null, null, null, null, null, { text: "Sees a correct OTP" }, { text: "Only acts once it is called", kind: "fail" }, { text: "Looks into it after the money is gone" }],
-    concept: [null, null, null, null, null, null, { text: "Called second, to block cards and UPI", href: go("c-bank") }, { text: "Gets the summary", href: go("c3") }],
+    concept: [null, null, null, null, null, null, { text: "Called second, to block cards and UPI", href: go("c-bank-call") }, { text: "Gets the summary", href: go("c-done") }],
   } },
   { name: "1930 and I4C", cells: {
     today: [null, null, null, null, null, null, { text: "Often not the first call", kind: "fail" }, { text: "Takes the report if someone knows to call" }],
-    concept: [null, null, null, null, null, null, { text: "Called third, with the details ready", href: go("c-1930") }, { text: "Online report, after the calls", href: go("c2c") }],
+    concept: [null, null, null, null, null, null, { text: "Called third, with the details ready", href: go("c-1930-call") }, { text: "Also takes a report online", href: go("c-done") }],
   } },
 ];
 /** Drawn above the lane with this name */
@@ -109,6 +109,6 @@ export const EVIDENCE: (string | null)[] = [
 export const NOT_DONE = [
   ["Block every app file", "It would break real apps that events and government offices share this way. The concept slows people down and explains, and still lets them choose."],
   ["Warn about the person", "Telling Papa that Rohan looks like a scammer would hurt their trust and usually be wrong. Rohan is a victim too, so every screen talks about the file or the hack."],
-  ["Run another awareness campaign", "13 of 16 people rated themselves 4 or 5 out of 5 at spotting scam files, and some still open them. They already know. The help has to arrive at the tap."],
+  ["Run another awareness campaign", "13 of 16 people rated themselves 4 or 5 out of 5 at spotting scam files. Even so, 3 of the 16 said they would open the wedding file. They already know. The help has to arrive at the tap."],
   ["Share signals between companies", "WhatsApp, Android and banks could warn each other. That needs privacy and business agreements a prototype can't show, so I left it out rather than pretend."],
 ];

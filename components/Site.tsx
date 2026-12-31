@@ -7,12 +7,12 @@ export const SITE = "https://safety-feature.vercel.app";
 const link = "flex min-h-12 items-center px-3 text-ink-2 hover:text-ink aria-[current=page]:text-ink";
 export function SiteNav({ here }: { here?: string }) {
   return (
-    <nav aria-label="Main" className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-4 px-3 py-2 text-[15px] sm:px-7">
+    <nav aria-label="Main" className="mx-auto flex w-full max-w-[1200px] items-center justify-between gap-2 px-3 sm:gap-4 py-2 text-[15px] sm:px-7">
       <Link href="/" className={`${link} font-medium text-ink`} aria-current={here === "/" ? "page" : undefined}><span className="max-[480px]:hidden">Sent by someone you trust</span><span className="min-[481px]:hidden">Overview</span></Link>
       <div className="flex">
         <Link href="/app/b/b1" className={link} aria-current={here === "/app" ? "page" : undefined}>Prototype</Link>
         <Link href="/blueprint" className={link} aria-current={here === "/blueprint" ? "page" : undefined}>Blueprint</Link>
-        <Link href="/states" className={link} aria-current={here === "/states" ? "page" : undefined}>States</Link>
+        <Link href="/states" className={link} aria-current={here === "/states" ? "page" : undefined}>Screens</Link>
       </div>
     </nav>
   );

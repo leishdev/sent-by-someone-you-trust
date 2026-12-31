@@ -59,11 +59,11 @@ export function DocIcon({ children, tone }: { children: ReactNode; tone: string 
     </span>
   );
 }
-export function StatusIcons({ offline }: { offline: boolean }) {
+export function StatusIcons({ wifi, signal }: { wifi: boolean; signal: boolean }) {
   return (
     <span className="flex items-center gap-[6px]">
-      <svg width="19" height="12" viewBox="0 0 19 12" fill="currentColor"><rect y="8" width="3.200" height="4" rx="1" /><rect x="5.200" y="5.500" width="3.200" height="6.500" rx="1" /><rect x="10.400" y="2.800" width="3.200" height="9.200" rx="1" /><rect x="15.600" width="3.200" height="12" rx="1" /></svg>
-      {!offline && <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" strokeWidth="2.100"><path d="M1 4.300a10.700 10.700 0 0 1 15 0M3.700 7.100a6.900 6.900 0 0 1 9.600 0" /><path d="M8.500 12 6 9.400a3.600 3.600 0 0 1 5 0Z" fill="currentColor" stroke="none" /></svg>}
+      <svg width="19" height="12" viewBox="0 0 19 12" fill="currentColor" opacity={signal ? 1 : 0.35}><rect y="8" width="3.200" height="4" rx="1" /><rect x="5.200" y="5.500" width="3.200" height="6.500" rx="1" /><rect x="10.400" y="2.800" width="3.200" height="9.200" rx="1" /><rect x="15.600" width="3.200" height="12" rx="1" /></svg>
+      {wifi && <svg width="17" height="12" viewBox="0 0 17 12" fill="none" stroke="currentColor" strokeWidth="2.100"><path d="M1 4.300a10.700 10.700 0 0 1 15 0M3.700 7.100a6.900 6.900 0 0 1 9.600 0" /><path d="M8.500 12 6 9.400a3.600 3.600 0 0 1 5 0Z" fill="currentColor" stroke="none" /></svg>}
       <svg width="27" height="13" viewBox="0 0 27 13"><rect x=".5" y=".5" width="23" height="12" rx="3.800" fill="none" stroke="currentColor" opacity=".4" /><rect x="2" y="2" width="17" height="9" rx="2.500" fill="currentColor" /><path d="M25 4.500v4c.9-.3 1.500-1.100 1.500-2s-.6-1.700-1.500-2Z" fill="currentColor" opacity=".45" /></svg>
     </span>
   );

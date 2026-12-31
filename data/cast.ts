@@ -4,14 +4,8 @@ export const FAMILY = "Family ❤️";
 export const FAMILY_COUNT = 24;
 export const CHAT_COUNT = 38;
 
-/** Clock shown in the status bar, by step. Everything happens on one evening. */
-export const TIMES = {
-  arrives: "8:02 pm",
-  installed: "7:55 pm",
-  sent: "8:02 pm",
-  opened: "8:14 pm",
-  done: ["8:16 pm", "8:21 pm", "8:28 pm", "8:31 pm", "8:37 pm"],
-};
+/** When the file arrived in Papa's chat, and when Rohan's phone sent it out */
+export const ARRIVES = "8:02 pm";
 
 /** Rohan's 38 chats: Papa, Mummy, the family group and 35 others. */
 export const ROHAN_CHATS: string[] = [

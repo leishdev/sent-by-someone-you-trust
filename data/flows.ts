@@ -1,4 +1,5 @@
 import { SENT, type FileKind } from "./files";
+import { ACCOUNT, recoverySteps, slugOf } from "./recovery";
 
 export type FlowId = "a" | "b" | "c" | "d";
 export interface Scenario {
@@ -7,103 +8,100 @@ export interface Scenario {
   /** Settings > Privacy > Check risky files */
   check: "on" | "off";
   call: "answers" | "missed";
+  /** offline: no signal at all, so no calls or SMS either */
   net: "online" | "offline";
   send: "ok" | "fail";
   help: "ok" | "fail";
   timer: "normal" | "over";
-  devices: "unknown" | "normal";
-  uninstall: "ok" | "fail";
   via: "call" | "sms";
   /** yes: asked for a photo instead. confirmed: Rohan did send it, and it was opened */
   asked: "no" | "yes" | "confirmed";
 }
 export const DEFAULTS: Scenario = {
   file: "apk", chat: "rohan", check: "on", call: "answers", net: "online", send: "ok",
-  help: "ok", timer: "normal", devices: "unknown", uninstall: "ok", via: "call", asked: "no",
+  help: "ok", timer: "normal", via: "call", asked: "no",
 };
 
 export const FLOWS: Record<FlowId, { name: string; line: string; start: string }> = {
   a: { name: "Today", line: "What happens now when a hacked relative sends an app file.", start: "a1" },
   b: { name: "Check with them first", line: "The file says what it is, and one call settles it.", start: "b1" },
-  c: { name: "I opened it", line: "Five steps for the first hour, one at a time.", start: "c1" },
-  d: { name: "The hacked sender", line: "Rohan protects his money, gets his account back and warns people.", start: "d0a" },
+  c: { name: "I opened it", line: "Four steps to protect the money, then four to secure WhatsApp.", start: "c-internet" },
+  d: { name: "The hacked sender", line: "Rohan gets the same help, and tells everyone who got the file.", start: "d0a" },
 };
 
-/** Main steps appear in order in the step list, side steps under "Side screens". `why` is the line under the phone. */
+/** Main steps appear in order in the step list, side steps under Scenarios. `why` is the caption: two lines on a small phone, so 85 letters at most. */
 export interface StepInfo { flow: FlowId; title: string; side?: boolean; time: string; why: string }
 export const STEPS: Record<string, StepInfo> = {
-  a1: { flow: "a", title: "The file arrives", time: "8:02", why: "The file looks like any other. The three letters that matter are the smallest thing on it." },
-  a2: { flow: "a", title: "Android takes over", time: "8:03", why: "On Android, a general warning may appear. It doesn't say this isn't an invitation, or suggest checking with Rohan." },
+  a1: { flow: "a", title: "The file arrives", time: "8:02", why: "The three letters that matter are the smallest thing on the file." },
+  a2: { flow: "a", title: "Android takes over", time: "8:03", why: "Android may show a general warning. It doesn't suggest checking with Rohan." },
+  // SPACE FOR LEISHEMBA: the real WhatsApp warning on Android goes here as step a3, once there is a screenshot of it. Don't draw one from memory.
 
-  b1: { flow: "b", title: "File type comes first", time: "8:02", why: "The label sits above the name, because the name is the part a scammer writes." },
-  b2: { flow: "b", title: "Check sheet", time: "8:03", why: "Calling Rohan is the easy button. Opening the file stays possible, but it is the quiet choice." },
-  b3: { flow: "b", title: "Call Rohan", time: "8:04", why: "A normal phone call, because whoever has his WhatsApp could answer there." },
+  b1: { flow: "b", title: "File type comes first", time: "8:02", why: "The label sits above the name, because a scammer can write any name." },
+  b2: { flow: "b", title: "Check sheet", time: "8:03", why: "Calling Rohan is the easy choice. Opening the file is still possible, but quiet." },
+  b3: { flow: "b", title: "Call Rohan", time: "8:04", why: "A normal phone call, because a hacker could answer on WhatsApp." },
   b4: { flow: "b", title: "Did Rohan send it?", time: "8:05", why: "One question right after the call, while the answer is fresh." },
-  b5: { flow: "b", title: "Stop it spreading", time: "8:05", why: "Both messages are written already, and they blame the hack, so nobody has to accuse Rohan." },
+  b5: { flow: "b", title: "Stop it spreading", time: "8:05", why: "The messages are ready to send, and they blame the hack, not Rohan." },
   b6: { flow: "b", title: "Warnings sent", time: "8:06", why: "It says who the warning went to. It can't say who has read it." },
-  b7: { flow: "b", title: "Back in the chat", time: "8:06", why: "The file is gone from the chat, so nobody opens it by mistake tomorrow." },
-  "b-missed": { flow: "b", title: "Rohan didn't pick up", side: true, time: "8:05", why: "No answer isn't a yes. The file stays closed until someone hears from him." },
+  b7: { flow: "b", title: "Back in the chat", time: "8:06", why: "The file is gone, so nobody opens it by mistake tomorrow." },
+  "b-missed": { flow: "b", title: "Rohan didn't pick up", side: true, time: "8:05", why: "No answer isn't a yes. The file stays closed until he answers." },
   "b-sms": { flow: "b", title: "SMS sent, waiting", side: true, time: "8:05", why: "SMS reaches Rohan's phone without going through the hacked account." },
   "b-reply": { flow: "b", title: "Rohan replies", side: true, time: "8:07", why: "His own words settle it, and lead straight to warning the others." },
-  "b-yes": { flow: "b", title: "Rohan did send it", side: true, time: "8:05", why: "He confirmed it, so there is no wait. People pass files on without knowing what they are." },
-  "b-offline": { flow: "b", title: "You're offline", side: true, time: "8:03", why: "With no signal there is no way to check, so the file waits too." },
-  "b-wait": { flow: "b", title: "Open anyway, with a wait", side: true, time: "8:05", why: "Five seconds is long enough to change your mind, and only unconfirmed files have to wait." },
-  "b-handoff": { flow: "b", title: "Opened anyway", side: true, time: "8:05", why: "On Android, the install screen opens next. Play Protect may still block the app." },
+  "b-yes": { flow: "b", title: "Rohan did send it", side: true, time: "8:05", why: "He confirmed it, so there is no wait. A photo is still safer to open." },
+  "b-offline": { flow: "b", title: "No signal", side: true, time: "8:03", why: "With no signal there is no way to check, so the file waits too." },
+  "b-wait": { flow: "b", title: "Open anyway, with a wait", side: true, time: "8:05", why: "Five seconds to change your mind. Only unconfirmed files have to wait." },
+  "b-handoff": { flow: "b", title: "Opened anyway", side: true, time: "8:05", why: "Android's install screen opens next. Play Protect may still block the app." },
   "b-failed": { flow: "b", title: "Warnings didn't send", side: true, time: "8:06", why: "The messages are kept, so trying again is one tap." },
 
-  c0: { flow: "c", title: "Way in from Settings", time: "8:15", why: "Help has to be findable after the chat is closed. The check can be switched off here, and only here." },
-  c1: { flow: "c", title: "Act now", time: "8:16", why: "Internet first. It cuts the app off while phone calls keep working." },
-  c1b: { flow: "c", title: "Call your bank", time: "8:17", why: "The bank can stop money leaving, so it comes before the police helpline." },
-  "c-bank": { flow: "c", title: "On the call with the bank", side: true, time: "8:18", why: "One sentence to read out, because it is hard to explain when you're frightened." },
-  c2: { flow: "c", title: "Call 1930", time: "8:28", why: "The details 1930 needs are filled in from the chat, so nobody has to go and look for them." },
-  "c-1930": { flow: "c", title: "On the call with 1930", side: true, time: "8:28", why: "The same details stay on screen during the call." },
-  c2b: { flow: "c", title: "Warn your family", time: "8:29", why: "The internet is off, so the warning goes by SMS." },
-  c2c: { flow: "c", title: "Report it online", time: "8:32", why: "The online report comes last, because it is the only step that can wait." },
-  c3: { flow: "c", title: "All done", time: "8:37", why: "Times are kept, because the bank and 1930 will ask when things happened." },
-  "c-off": { flow: "c", title: "Turn the check off", side: true, time: "8:15", why: "It asks once and says what changes. The warning sheet never offers this, so a caller can't talk someone into it there." },
-  "c-nobank": { flow: "c", title: "Bank call didn't connect", side: true, time: "8:18", why: "The step stays open, with another way to call." },
-  "c-no1930": { flow: "c", title: "1930 call didn't connect", side: true, time: "8:28", why: "The step stays open, with another way to call." },
+  c0: { flow: "c", title: "Way in from Settings", time: "8:15", why: "Help is easy to find later. The check can be turned off here, and only here." },
+  ...recoverySteps("papa"),
+  "c-chat": { flow: "c", title: "Back in the chat", side: true, time: "8:37", why: "The file is gone, so nobody opens it again." },
+  "c-off": { flow: "c", title: "Turn the check off", side: true, time: "8:15", why: "It asks once. The check sheet never offers this, so a caller can't ask for it." },
 
-  d0a: { flow: "d", title: "Sending is paused", time: "8:04", why: "38 files in one minute isn't how a person sends. It waits here until Rohan taps." },
-  d0b: { flow: "d", title: "SMS from Papa", time: "8:06", why: "No link, because a security link in a text is what a scam looks like. Rohan opens WhatsApp himself." },
-  d1: { flow: "d", title: "Was this you?", time: "8:06", why: "A question, because it could have been him. It shows what was sent, so he can tell." },
-  d4: { flow: "d", title: "Money comes first", time: "8:06", why: "A hacked account can be recovered later. Money is much harder to get back." },
-  d2: { flow: "d", title: "Turn off the internet", time: "8:07", why: "This cuts off the app that sent the files, before anything else." },
-  d2b: { flow: "d", title: "Call the bank", time: "8:07", why: "Phone calls work without the internet, so this can come second." },
-  "d-bank": { flow: "d", title: "On the call with the bank", side: true, time: "8:08", why: "One sentence to read out, with the time the app was installed." },
-  d2c: { flow: "d", title: "Remove the app", time: "8:12", why: "The app goes before the internet comes back. Otherwise it would start sending again." },
-  "d-stuck": { flow: "d", title: "The app won't uninstall", side: true, time: "8:13", why: "The remaining steps need the internet, which isn't safe while the app is there. So it stops here." },
-  d2d: { flow: "d", title: "Internet back on", time: "8:13", why: "The last three steps can't work offline, so this is a step of its own." },
-  d2e: { flow: "d", title: "Log out the device", time: "8:14", why: "The other device could still be reading his messages." },
-  "d-devices": { flow: "d", title: "Linked devices", side: true, time: "8:14", why: "WhatsApp's own list. Rohan only has to spot the one that isn't his." },
-  d2f: { flow: "d", title: "Two-step verification", time: "8:15", why: "Without a PIN, someone could take the account again." },
-  "d-pin": { flow: "d", title: "Choose a PIN", side: true, time: "8:15", why: "The digits are never kept in this demo. Only how many were typed." },
-  d3: { flow: "d", title: "Tell people", time: "8:16", why: "Everyone who got the file gets the correction, from the same account." },
-  "d-choose": { flow: "d", title: "Choose chats", side: true, time: "8:16", why: "All 38 start ticked, so leaving someone out is a choice." },
-  d5: { flow: "d", title: "Back in control", time: "8:17", why: "It says what was done. It doesn't promise that everything is safe." },
-  "d-yes": { flow: "d", title: "Yes, I sent it", side: true, time: "8:07", why: "WhatsApp believes him. It explains once and gets out of the way." },
-  "d-chats": { flow: "d", title: "Back to chats", side: true, time: "8:17", why: "Sending works again, and nothing else has changed." },
+  d0a: { flow: "d", title: "Sending is paused", time: "8:04", why: "The same app file went to many chats at once, which isn't how people send." },
+  d0b: { flow: "d", title: "SMS from Papa", time: "8:06", why: "No link, because a security link in a text is what a scam looks like." },
+  d1: { flow: "d", title: "Was this you?", time: "8:06", why: "A question, because it could have been him. It shows what was sent." },
+  "d-money": { flow: "d", title: "Money comes first", time: "8:06", why: "A hacked account can be recovered later. Money is much harder to get back." },
+  ...recoverySteps("rohan"),
+  "d-choose": { flow: "d", title: "Choose chats", side: true, time: "8:19", why: "All 38 start ticked, so leaving someone out is a choice." },
+  "d-yes": { flow: "d", title: "Yes, I sent it", side: true, time: "8:07", why: "WhatsApp believes him, explains once and gets out of the way." },
+  "d-chats": { flow: "d", title: "Back to chats", side: true, time: "8:20", why: "Sending works again, and nothing else has changed." },
 };
 export const flowOf = (step: string): FlowId => STEPS[step]?.flow ?? "b";
 
-/** Steps the phone can't lead on from by itself: the way on sits beside the phone. */
+/** Papa's file was a program for a computer, so his phone and his WhatsApp are not part of the recovery. */
+export const onComputer = (step: string, sc: Scenario) => flowOf(step) === "c" && (sc.file === "exe" || sc.file === "vbs");
+/** Never show Android steps for a computer file: anything after part one is the finish. */
+export const settle = (step: string, sc: Scenario) => {
+  if (!onComputer(step, sc)) return step;
+  const slug = slugOf(step);
+  return step === "c-stuck" || (slug && (ACCOUNT as readonly string[]).includes(slug)) ? "c-done" : step;
+};
+
+/** Steps the phone can't lead on from by itself: the way on sits beside the phone, or in the bar on a phone. */
 export const ONWARD: Record<string, { label: string; step: string }> = {
   a2: { label: "See the concept", step: "b1" },
+  "b-sms": { label: "Show his reply", step: "b-reply" },
   b7: { label: "See the SMS on Rohan's phone", step: "d0b" },
   d0b: { label: "Open WhatsApp", step: "d1" },
 };
-/** The line under the phone, where the scenario changes what is true. */
+/** The caption, where the scenario changes what is true. */
 export const why = (step: string, sc: Scenario) => {
   const g = SENT[sc.file].group;
   if (step === "b1") {
     if (g === "plain") return "Ordinary photos, videos and PDFs open as they always have.";
-    if (g === "pdfcode") return "A label and nothing more. Plenty of honest PDFs have code inside, such as forms.";
     if (sc.check === "off") return "The check is off, so the file opens on the first tap. The label stays.";
-    if (g === "disguised") return "The name ends twice. The label reads the real type, which is an app.";
+    if (g === "disguised") return "The name ends twice. The label gives the real type, which is an app.";
+    if (g === "pdfcode") return "Many honest PDFs have code inside, such as forms. So it asks, and doesn't accuse.";
   }
   if (step === "b2" && g === "archive") return "No wait here. People send zip files for work every day.";
-  if (step === "b-handoff" && g === "archive") return "The archive opens next. Nothing is installed until someone opens a file inside it.";
-  if (step === "b-handoff" && (sc.file === "exe" || sc.file === "vbs")) return "A phone can't run this file. The danger starts if it is opened on a computer.";
+  if (step === "b2" && g === "pdfcode") return "No wait here, and no talk of hacking. Most PDFs like this are fine.";
+  if (step === "b-handoff" && g === "archive") return "The archive opens next. Nothing is installed until a file inside it is opened.";
+  if (step === "b-handoff" && g === "pdfcode") return "The PDF opens in the phone's own viewer. Nothing is installed.";
+  if (step === "b-handoff" && (sc.file === "exe" || sc.file === "vbs")) return "A phone can't run this file. The danger starts on a computer.";
+  if (onComputer(step, sc)) {
+    if (step === "c-internet") return "Off the internet, the file can't send anything out.";
+    if (step === "c-remove") return "Someone has to look at the computer before it can be used again.";
+  }
   return STEPS[step].why;
 };
 
@@ -113,12 +111,13 @@ export const TOGGLES: Toggle[] = [
   { flow: "b", key: "check", on: "off", label: "The check is turned off", jump: "b1" },
   { flow: "b", key: "chat", on: "family", label: "File arrives in the family group", jump: "b2" },
   { flow: "b", key: "call", on: "missed", label: "Rohan doesn't pick up", jump: "b3" },
-  { flow: "b", key: "net", on: "offline", label: "Papa is offline", jump: "b-offline" },
+  { flow: "b", key: "net", on: "offline", label: "Papa has no signal", jump: "b-offline" },
   { flow: "b", key: "send", on: "fail", label: "Warnings fail to send", jump: "b5" },
-  { flow: "c", key: "help", on: "fail", label: "Calls don't connect", jump: "c1b" },
-  { flow: "c", key: "timer", on: "over", label: "More than an hour has passed", jump: "c2" },
-  { flow: "d", key: "devices", on: "normal", label: "Linked devices look normal", jump: "d-devices" },
-  { flow: "d", key: "uninstall", on: "fail", label: "The app won't uninstall", jump: "d-stuck" },
+  { flow: "c", key: "file", on: "exe", label: "Opened on a computer", jump: "c-internet" },
+  { flow: "c", key: "help", on: "fail", label: "Calls don't connect", jump: "c-bank" },
+  { flow: "c", key: "timer", on: "over", label: "More than an hour has passed", jump: "c-bank" },
+  { flow: "d", key: "help", on: "fail", label: "Calls don't connect", jump: "d-bank" },
+  { flow: "d", key: "timer", on: "over", label: "More than an hour has passed", jump: "d-bank" },
 ];
 export const FILES = (Object.keys(SENT) as FileKind[]).map((id) => ({ id, label: SENT[id].pick }));
 
@@ -137,19 +136,16 @@ export const STATE_GROUPS: { flow: FlowId; cards: StateCard[] }[] = [
     { step: "b1", label: "App named like a PDF", sc: { file: "disguised" } }, { step: "b2", label: "Check sheet, disguised app", sc: { file: "disguised" } },
     { step: "b1", label: "ZIP archive", sc: { file: "zip" } }, { step: "b2", label: "Check sheet, archive", sc: { file: "zip" } },
     { step: "b1", label: "Disk image", sc: { file: "iso" } },
-    { step: "b1", label: "PDF with extra code", sc: { file: "pdfcode" } }, { step: "b1", label: "Ordinary photo, PDF and video", sc: { file: "safe" } },
+    { step: "b1", label: "Unusual PDF", sc: { file: "pdfcode" } }, { step: "b2", label: "Check sheet, unusual PDF", sc: { file: "pdfcode" } },
+    { step: "b1", label: "Ordinary photo, PDF and video", sc: { file: "safe" } },
     { step: "b1", label: "The check is turned off", sc: { check: "off" } },
   ] },
   { flow: "c", cards: [
-    { step: "c0" }, { step: "c1" }, { step: "c1b" }, { step: "c-bank" }, { step: "c2" }, { step: "c-1930" }, { step: "c2b" }, { step: "c2c" }, { step: "c3" },
-    { step: "c-nobank" }, { step: "c-no1930" }, { step: "c2", label: "More than an hour has passed", sc: { timer: "over" } }, { step: "c-off" },
+    ...["c0", "c-internet", "c-bank", "c-bank-call", "c-1930", "c-1930-call", "c-remove", "c-online", "c-devices", "c-pin", "c-pin-entry", "c-tell", "c-done", "c-chat", "c-stuck", "c-bank-fail", "c-1930-fail"].map((step) => ({ step })),
+    { step: "c-bank", label: "More than an hour has passed", sc: { timer: "over" } }, { step: "c-off" },
+    ...([["c-internet", "Computer: disconnect it"], ["c-bank", "Computer: call your bank"], ["c-1930", "Computer: call 1930"], ["c-remove", "Computer: have it checked"], ["c-done", "Computer: finished"]] as const).map(([step, label]) => ({ step, label, sc: { file: "exe" as const } })),
   ] },
-  { flow: "d", cards: [
-    { step: "d0a" }, { step: "d0b" }, { step: "d1" }, { step: "d4" }, { step: "d2" }, { step: "d2b" }, { step: "d-bank" }, { step: "d2c" }, { step: "d2d" }, { step: "d2e" },
-    { step: "d-devices" }, { step: "d2f" }, { step: "d-pin" }, { step: "d3" }, { step: "d-choose" }, { step: "d5" }, { step: "d-yes" },
-    { step: "d-devices", label: "Linked devices look normal", sc: { devices: "normal" } },
-    { step: "d-stuck", sc: { uninstall: "fail" } }, { step: "d5", label: "Finished, app still there", sc: { uninstall: "fail" } },
-  ] },
+  { flow: "d", cards: ["d0a", "d0b", "d1", "d-money", "d-internet", "d-bank", "d-bank-call", "d-1930", "d-1930-call", "d-remove", "d-online", "d-devices", "d-pin", "d-pin-entry", "d-tell", "d-choose", "d-done", "d-chats", "d-yes", "d-stuck", "d-bank-fail", "d-1930-fail"].map((step) => ({ step })) },
 ];
 
 export const stepHref = (step: string, sc: Partial<Scenario> = {}) => {

@@ -9,8 +9,8 @@ import { fileName, SENT } from "@/data/files";
 export type Lang = "en" | "hi" | "kn";
 export interface Prefs { lang: Lang; theme: "dark"; size: "100" | "130" }
 export const LANGS: { id: Lang; label: string }[] = [{ id: "en", label: "English" }, { id: "hi", label: "हिन्दी" }, { id: "kn", label: "ಕನ್ನಡ" }];
-/** Keep a number with the word after it, so "9 min" or "5 ರಲ್ಲಿ" never splits across lines. */
-const glue = (s: Strings) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.replace(/(\d|\{n\}) (?=\S)/g, "$1\u00a0")])) as Strings;
+/** Keep a number with the word after it, so "9 min" never splits, and an emoji with the word before it, so it never starts a line. */
+const glue = (s: Strings) => Object.fromEntries(Object.entries(s).map(([k, v]) => [k, v.replace(/(\d|\{n\}) (?=\S)/g, "$1\u00a0").replace(/ (?=\p{Extended_Pictographic})/gu, "\u00a0")])) as Strings;
 export const STRINGS: Record<Lang, Strings> = { en: glue(en), hi: glue(hi), kn: glue(kn) };
 
 /* ---------- Prefs, kept in localStorage. ?lang= ?size= in the URL win. ---------- */

@@ -1,5 +1,5 @@
 "use client";
-import { animate, motion, useDragControls, useMotionValue, useReducedMotion } from "framer-motion";
+import { animate, motion, useMotionValue, useReducedMotion } from "framer-motion";
 import { useEffect, useId, useRef, useState, type ButtonHTMLAttributes, type ReactNode } from "react";
 import { useEnv } from "@/lib/proto";
 import { Glyph, tintFor, type GlyphName } from "./ios";
@@ -49,7 +49,11 @@ export function useContain<T extends HTMLElement>() {
     const ro = new ResizeObserver(set);
     ro.observe(el);
     [...el.children].forEach((c) => ro.observe(c));
-    return () => ro.disconnect();
+    // Fades the last lines while there is more below, so text is never sliced by the edge
+    const more = () => { el.dataset.more = String(el.scrollHeight - el.scrollTop - el.clientHeight > 4 && getComputedStyle(el).flexDirection !== "column-reverse"); };
+    el.addEventListener("scroll", more, { passive: true });
+    const r2 = new ResizeObserver(more); r2.observe(el); [...el.children].forEach((c) => r2.observe(c));
+    return () => { ro.disconnect(); r2.disconnect(); el.removeEventListener("scroll", more); };
   }, []);
   return ref;
 }
@@ -61,32 +65,57 @@ export function Scroll({ children, className = "", onScroll }: { children: React
 export function TopBar({ title, onBack, shown }: { title?: string; onBack?: () => void; shown?: boolean }) {
   const { t } = useEnv();
   return (
-    <header className="grid min-h-[52px] shrink-0 grid-cols-[44px_1fr_44px] items-center gap-2 px-5 pb-2">
+    <header className="grid min-h-[52px] shrink-0 grid-cols-[44px_1fr_44px] items-center gap-2 px-4 pb-2">
       {onBack ? <RoundBtn icon="back" label={t.back} onClick={onBack} /> : <span />}
-      {shown === undefined ? <h1 className="t-head text-center">{title}</h1> : <p aria-hidden="true" className={`t-head text-center transition-opacity duration-200 ${shown ? "" : "opacity-0"}`}>{title}</p>}
+      {shown === undefined ? <h1 className="t-head text-center">{title}</h1> : <p aria-hidden="true" className={`t-head truncate text-center transition-opacity duration-200 ${shown ? "" : "opacity-0"}`}>{title}</p>}
     </header>
   );
 }
-export const Actions = ({ children }: { children: ReactNode }) => <div className="flex shrink-0 flex-col gap-2 px-5 pt-3 pb-2">{children}</div>;
+/** The main button sits at the same height on every screen. The second choice goes under it, and its place is kept when there is none. */
+export const Actions = ({ children, note, second }: { children: ReactNode; note?: ReactNode; second?: ReactNode }) => (
+  <div className="flex shrink-0 flex-col gap-2 px-4 pt-3 pb-1">{note && <div className="pb-1">{note}</div>}<div data-main>{children}</div><div className="min-h-[calc(22px+22px*var(--ts))]">{second}</div></div>
+);
 
-/** One layout for a decision, a checklist and a finished task: everything starts at the same height, left-aligned, with the buttons at the bottom.
+/** The one frame for full screens: a small grey line, the heading, what to read, then the buttons.
+ *  The line keeps its height when it is empty, so every heading starts at the same place. Finished screens leave out onBack.
  *  The bar stays empty until the heading has scrolled away, as on iOS. */
-export function Screen({ bar, onBack, mark, heading, sub, children, actions }: { bar?: string; onBack?: () => void; mark?: ReactNode; heading: string; sub?: ReactNode; children?: ReactNode; actions?: ReactNode }) {
+export function Screen({ bar, onBack, mark, line, heading, body, children, main, second, note }: { bar?: string; onBack?: () => void; mark?: "done" | "pause"; line?: string; heading: string; body?: ReactNode; children?: ReactNode; main?: ReactNode; second?: ReactNode; note?: ReactNode }) {
   const [away, setAway] = useState(false);
   return (
     <Page>
       <TopBar title={bar ?? heading} onBack={onBack} shown={away} />
-      <Scroll className="px-5" onScroll={(y) => setAway(y > (mark ? 100 : 36))}>
-        {mark && <div className="pt-3 pb-1">{mark}</div>}
-        <h1 className="t-title pt-3">{heading}</h1>
-        {sub && <div className="t-body pt-2 text-balance text-text-2">{sub}</div>}
-        <div className="pt-6 pb-6">{children}</div>
+      <Scroll key={heading} className="px-4" onScroll={(y) => setAway(y > 60)}>
+        <div className="t-sub flex h-[calc(8px+26px*var(--ts))] items-center gap-2 pt-2 text-text-2">
+          {mark === "done" && <span className="grid size-6 shrink-0 place-items-center rounded-full bg-brand text-on-brand"><Glyph name="check" size={16} className="draw" /></span>}
+          {mark === "pause" && <Glyph name="pause" size={24} className="-ml-1 text-caution" />}
+          {line && <p>{line}</p>}
+        </div>
+        <h1 className="t-title pt-1">{heading}</h1>
+        {body && <div className="t-body flex flex-col gap-3 pt-2">{body}</div>}
+        {children && <div className="pt-6 pb-6">{children}</div>}
       </Scroll>
-      {actions && <Actions>{actions}</Actions>}
+      {main && <Actions note={note} second={second}>{main}</Actions>}
     </Page>
   );
 }
-export const Tick = () => <span className="grid size-12 place-items-center rounded-full bg-brand text-on-brand"><Glyph name="check" size={28} className="draw" /></span>;
+
+/** A quiet list of all the steps in one part: done, now, later. Nothing in it can be tapped. */
+export function StepList({ title, steps, now, foot }: { title: string; steps: string[]; now: number; foot?: ReactNode }) {
+  return (
+    <section>
+      <h2 className="t-sub med">{title}</h2>
+      <ol className="mt-2 flex flex-col gap-2">
+        {steps.map((x, i) => (
+          <li key={x} aria-current={i === now ? "step" : undefined} className={`t-sub flex gap-2 ${i === now ? "" : "text-text-2"}`}>
+            <span className="grid h-[calc(20px*var(--ts))] w-5 shrink-0 place-items-center">{i < now ? <Glyph name="check" size={16} className={`text-brand ${i === now - 1 ? "draw" : ""}`} /> : i + 1}</span>
+            <span className="min-w-0">{x}</span>
+          </li>
+        ))}
+      </ol>
+      {foot && <p className="t-sub mt-4 text-text-2">{foot}</p>}
+    </section>
+  );
+}
 
 export function Avatar({ group, size = 40, name }: { group?: boolean; size?: number; name?: string }) {
   const [bg, fg] = name ? tintFor(name) : ["var(--divider)", "var(--text-2)"];
@@ -130,28 +159,56 @@ function useDialog(onClose?: () => void) {
   return ref;
 }
 
+/** Pull a sheet down by its top to close it: far enough, or a quick flick. The library's own drag sometimes missed the finger lifting. */
+export function usePull(onClose: () => void) {
+  const y = useMotionValue(0);
+  const stop = useRef<() => void>(undefined);
+  useEffect(() => () => stop.current?.(), []);
+  const onPointerDown = (e: React.PointerEvent<HTMLElement>) => {
+    if (!e.isPrimary || e.button > 0 || (e.target as Element).closest("button")) return;
+    stop.current?.(); y.stop(); // catching the sheet on its way back
+    const el = e.currentTarget, z = el.getBoundingClientRect().height / el.offsetHeight || 1; // the phone may be drawn smaller
+    const from = e.clientY / z - y.get();
+    // When the finger moved, not when a busy phone got round to it
+    let seen: [number, number][] = [[e.timeStamp, y.get()]];
+    const move = (m: PointerEvent) => {
+      if (!m.isPrimary) return;
+      const d = m.clientY / z - from;
+      y.set(d < 0 ? d * 0.04 : d);
+      seen = [...seen.filter(([t], i) => m.timeStamp - t < 100 || i === seen.length - 1), [m.timeStamp, d]];
+    };
+    const end = (m: PointerEvent) => {
+      if (!m.isPrimary) return;
+      stop.current?.();
+      const d = m.clientY / z - from, [t0, d0] = seen[0], [t1, d1] = seen[seen.length - 1];
+      const speed = m.timeStamp - t1 > 100 ? 0 : ((d1 - d0) / Math.max(8, t1 - t0)) * 1000; // a pause before lifting is not a flick
+      if (m.type === "pointerup" && (d > 110 || (d > 24 && speed > 350))) onClose(); else animate(y, 0, spring(0.3));
+    };
+    addEventListener("pointermove", move); addEventListener("pointerup", end); addEventListener("pointercancel", end);
+    stop.current = () => { removeEventListener("pointermove", move); removeEventListener("pointerup", end); removeEventListener("pointercancel", end); };
+  };
+  return { y, onPointerDown };
+}
+
 /** iOS sheet: inset from the edges, grabber, drag the top down to close */
 export function Sheet({ title, sub, children, onClose }: { title: string; sub?: string; children: ReactNode; onClose: () => void }) {
   const { t } = useEnv();
   const id = useId();
   const ref = useDialog(onClose);
   const body = useContain<HTMLDivElement>();
-  const drag = useDragControls();
-  const y = useMotionValue(0);
+  const { y, onPointerDown } = usePull(onClose);
   const calm = useReducedMotion();
   return (
     <motion.div className="absolute inset-x-2 bottom-2 z-30 flex max-h-[calc(100%-var(--sb)-12px)] flex-col"
       initial={calm ? { opacity: 0 } : { y: "104%" }} animate={calm ? { opacity: 1 } : { y: 0 }} exit={calm ? { opacity: 0 } : { y: "104%" }} transition={calm ? { duration: 0.15 } : spring(0.4)}>
       <motion.div ref={ref} role="dialog" aria-modal="true" aria-labelledby={id} tabIndex={-1} style={{ y }}
-        drag="y" dragListener={false} dragControls={drag} dragConstraints={{ top: 0 }} dragElastic={0.04} dragMomentum={false}
-        onDragEnd={(_, i) => { if (i.offset.y > 110 || i.velocity.y > 600) onClose(); else animate(y, 0, spring(0.3)); }}
         className="sheet flex min-h-0 flex-col overflow-hidden bg-sheet">
-        <div className="relative shrink-0 cursor-grab touch-none px-5 pt-5 active:cursor-grabbing" onPointerDown={(e) => { if (!(e.target as Element).closest("button")) drag.start(e); }}>
+        <div className="relative shrink-0 cursor-grab touch-none select-none px-5 pt-5 active:cursor-grabbing" onPointerDown={onPointerDown}>
           <span aria-hidden="true" className="absolute top-[6px] left-1/2 h-[5px] w-9 -translate-x-1/2 rounded-full bg-[#5a5a5e]" />
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1 pt-2">
               <h2 id={id} className="t-title">{title}</h2>
-              {sub && <p className="t-body mt-1 text-text-2">{sub}</p>}
+              {sub && <p className="t-sub mt-1 text-text-2">{sub}</p>}
             </div>
             <RoundBtn icon="close" size={20} label={t.close} onClick={onClose} className="bg-tonal" />
           </div>
@@ -174,7 +231,7 @@ export function Alert({ title, children, actions, onClose }: { title: ReactNode;
         initial={{ scale: 1.08, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} transition={spring(0.25)}
         className="noscroll max-h-[calc(100%-120px)] w-full overflow-y-auto rounded-[34px] bg-[#242426] p-4">
         <h2 id={id} className="t-head px-2 pt-2">{title}</h2>
-        {children && <div className="mt-1 px-2 text-text-2">{children}</div>}
+        {children && <div className="mt-1 px-2">{children}</div>}
         <div className="mt-5 flex flex-wrap gap-2">{actions}</div>
       </motion.div>
     </div>
@@ -188,32 +245,8 @@ export const AlertBtn = ({ children, danger, ...p }: ButtonHTMLAttributes<HTMLBu
 export const InlineError = ({ children }: { children: ReactNode }) => (
   <p role="alert" className="t-body flex gap-2 text-danger"><Glyph name="error" size={20} className="mt-px" /><span>{children}</span></p>
 );
-/** A message that is ready to send, drawn as the bubble it will become */
-export const Quote = ({ children, className = "" }: { children: ReactNode; className?: string }) => <p className={`t-body rounded-[17px] bg-out px-3 py-2 ${className}`}>{children}</p>;
-
-/** Opens downwards in 250ms. Grid rows, because the phone is zoomed and a measured height would jump. */
-function Reveal({ children }: { children: ReactNode }) {
-  const calm = useReducedMotion();
-  return <motion.div className="grid" initial={{ gridTemplateRows: calm ? "1fr" : "0fr", opacity: 0 }} animate={{ gridTemplateRows: "1fr", opacity: 1 }} transition={{ duration: calm ? 0.15 : 0.3, ease: [0.3, 0, 0.1, 1] }}><div className="min-h-0 overflow-hidden">{children}</div></motion.div>;
-}
-
-/** One row of a checklist: to do, current or done. `fresh` is the row that was just finished, so its tick draws. */
-export function Step({ n, state, title, meta, children, fresh }: { n: number; state: "todo" | "now" | "done" | "left"; title: string; meta?: string; children?: ReactNode; fresh?: boolean }) {
-  const now = state === "now";
-  const dot = state === "done" ? "bg-brand text-on-brand" : now ? "bg-text text-bg" : "bg-[#3a3a3c] text-text";
-  return (
-    <li aria-current={now ? "step" : undefined} className="px-4 py-4">
-      <div className="flex items-start gap-3">
-        <span className={`t-sub mt-[-1px] grid size-[calc(24px*var(--ts))] shrink-0 place-items-center rounded-full ${dot}`}>
-          {state === "done" ? <Glyph name="check" size={15} className={fresh ? "draw" : ""} /> : n}
-        </span>
-        <h2 className={`t-body min-w-0 flex-1 ${now ? "med" : state === "todo" ? "text-text-2" : ""}`}>{title}</h2>
-        {meta && <span className="t-body whitespace-nowrap text-text-2">{meta}</span>}
-      </div>
-      {now && <Reveal><div className="flex flex-col gap-4 pt-2">{children}</div></Reveal>}
-    </li>
-  );
-}
+/** A message about to be sent, drawn as the bubble it will become: WhatsApp's green, or grey for an SMS */
+export const Quote = ({ children, sms, className = "" }: { children: ReactNode; sms?: boolean; className?: string }) => <p className={`t-body rounded-[17px] px-3 py-2 ${sms ? "bg-sms" : "bg-out"} ${className}`}>{children}</p>;
 
 /** iOS list: grey label on the left, value on the right */
 export function Facts({ rows, className = "" }: { rows: [string, string][]; className?: string }) {

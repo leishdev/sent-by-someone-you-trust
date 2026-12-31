@@ -1,13 +1,15 @@
 "use client";
 import { AnimatePresence, motion, useIsPresent, useReducedMotion, type Variants } from "framer-motion";
 import { memo, useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { STEPS, type Scenario } from "@/data/flows";
+import { onComputer, settle, STEPS, type Scenario } from "@/data/flows";
+import { slugOf } from "@/data/recovery";
 import { EnvCtx, makeF, STRINGS, useEnv, type Env, type Go, type Prefs } from "@/lib/proto";
-import { AskSheet, CheckSheet, MissedSheet, OfflineSheet, SmsSheet, WaitSheet, YesSheet } from "./BSheets";
+import { AskSheet, CheckSheet, MissedSheet, NoSignalSheet, SmsSheet, WaitSheet, YesSheet } from "./BSheets";
 import { SentScreen, WarnScreen } from "./BScreens";
-import { FirstHour, PrivacyScreen } from "./CScreens";
+import { PrivacyScreen } from "./CScreens";
 import { ChatScreen } from "./Chat";
-import { ChatListScreen, ChooseScreen, DevicesScreen, MoneyScreen, PinScreen, SecureDone, SecureScreen, SmsThread, TellScreen, WasThisYou, YesISent } from "./DScreens";
+import { ChatListScreen, ChooseScreen, MoneyScreen, SmsThread, WasThisYou, YesISent } from "./DScreens";
+import { PinScreen, RecoveryDone, RecoveryStep } from "./Recovery";
 import { CallScreen } from "./Call";
 import { StatusIcons } from "./ios";
 import { Scrim, spring } from "./ui";
@@ -22,30 +24,25 @@ const BASE: Record<string, [string, () => ReactNode]> = {
   "b-failed": ["warn", () => <WarnScreen />],
   b6: ["b6", () => <SentScreen />],
   c0: ["c0", () => <PrivacyScreen />],
-  "c-bank": ["c-bank", () => <CallScreen to="bank" />],
   "c-off": ["c0", () => <PrivacyScreen />],
-  "d-bank": ["d-bank", () => <CallScreen to="bank" />],
-  "c-1930": ["c-1930", () => <CallScreen to="1930" />],
   d0a: ["d0a", () => <ChatListScreen />],
   "d-chats": ["d-chats", () => <ChatListScreen />],
   d0b: ["d0b", () => <SmsThread />],
   d1: ["d1", () => <WasThisYou />],
-  "d-devices": ["d-devices", () => <DevicesScreen />],
-  "d-pin": ["d-pin", () => <PinScreen />],
-  d3: ["d3", () => <TellScreen />],
   "d-choose": ["d-choose", () => <ChooseScreen />],
-  d4: ["d4", () => <MoneyScreen />],
-  d5: ["d5", () => <SecureDone />],
+  "d-money": ["d-money", () => <MoneyScreen />],
   "d-yes": ["d-yes", () => <YesISent />],
 };
 const base = (s: string) => {
   if (BASE[s]) return BASE[s];
-  if (/^(c1|c2|c3|c-n)/.test(s)) return ["hour", () => <FirstHour />] as const;
-  if (/^(d2|d-stuck)/.test(s)) return ["secure", () => <SecureScreen />] as const;
+  if (s.endsWith("-call")) return [s, () => <CallScreen to={s.includes("1930") ? "1930" : "bank"} />] as const;
+  if (/-(done|stuck)$/.test(s)) return ["done", () => <RecoveryDone />] as const;
+  if (s.endsWith("-pin-entry")) return ["pin", () => <PinScreen />] as const;
+  if (slugOf(s)) return ["recovery", () => <RecoveryStep />] as const;
   return BASE.chat;
 };
 const SHEETS: Record<string, [string, () => ReactNode]> = {
-  b2: ["b2", () => <CheckSheet />], b4: ["b4", () => <AskSheet />], "b-missed": ["missed", () => <MissedSheet />], "b-offline": ["off", () => <OfflineSheet />],
+  b2: ["b2", () => <CheckSheet />], b4: ["b4", () => <AskSheet />], "b-missed": ["missed", () => <MissedSheet />], "b-offline": ["off", () => <NoSignalSheet />],
   "b-sms": ["sms", () => <SmsSheet />], "b-reply": ["sms", () => <SmsSheet />], "b-yes": ["yes", () => <YesSheet />], "b-wait": ["wait", () => <WaitSheet />],
 };
 /** A screen on its way out keeps showing what it last showed, and can no longer navigate. */
@@ -66,21 +63,22 @@ const PUSH: Variants = {
   leave: ({ back, fade }: Nav) => (fade ? { opacity: 0, transition: { duration: 0.2 } } : { ...(back ? { x: "100%", zIndex: 5 } : { x: "-30%", opacity: 0.6 }), transition: { ...spring(0.35), zIndex: { duration: 0 } } }),
 };
 const ORDER = Object.keys(STEPS);
-const isCall = (k: string) => k === "b3" || k === "c-bank" || k === "c-1930" || k === "d-bank";
+const isCall = (k: string) => k === "b3" || k.endsWith("-call");
 const ROOTS = ["chat", "d-chats"];
 
-function StatusBar({ time, offline }: { time: string; offline: boolean }) {
+function StatusBar({ time, wifi, signal }: { time: string; wifi: boolean; signal: boolean }) {
   return (
     <div aria-hidden="true" className="statusbar pointer-events-none absolute inset-x-0 top-0 z-10 flex h-[62px] items-center justify-between text-[17px] leading-[22px] font-semibold">
       <span className="w-[138px] pt-0.5 pl-2 text-center">{time}</span>
-      <span className="flex w-[138px] justify-center pt-0.5 pr-2"><StatusIcons offline={offline} /></span>
+      <span className="flex w-[138px] justify-center pt-0.5 pr-2"><StatusIcons wifi={wifi && signal} signal={signal} /></span>
     </div>
   );
 }
 
 interface Props extends Prefs { step: string; sc: Scenario; still?: boolean; soft?: boolean; go?: Go }
 
-export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, still = false, soft = false, go = noop }: Props) {
+export const AppScreen = memo(function AppScreen({ step: asked, sc, lang, theme, size, still = false, soft = false, go = noop }: Props) {
+  const step = settle(asked, sc);
   const root = useRef<HTMLDivElement>(null);
   const [note, setNote] = useState<{ id: number; m: string } | null>(null);
   const toast = useCallback((m: string) => setNote({ id: Date.now(), m }), []);
@@ -116,7 +114,9 @@ export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, 
     if (el.contains(a) ? !base?.contains(a) : a === document.body && el.dataset.used) base?.focus({ preventScroll: true });
   }, [step, hasSheet, still]);
 
-  const offline = sc.net === "offline" || /^(c(1b|2|3|-bank|-1930|-no)|d(2b|2c|2d|-bank|-stuck)$)/.test(step) || (step === "d5" && sc.uninstall === "fail");
+  // Wi-Fi is off from the bank call until the internet is turned back on
+  const wifi = onComputer(step, sc) || !/^[cd]-(bank|1930|remove|stuck|online)/.test(step);
+  const signal = !(sc.net === "offline" && step.startsWith("b"));
   return (
     <EnvCtx.Provider value={env}>
       <div ref={root} onFocus={(e) => { e.currentTarget.dataset.used = "1"; }} lang={lang} data-theme={theme} data-size={size} className="screen app">
@@ -126,7 +126,7 @@ export const AppScreen = memo(function AppScreen({ step, sc, lang, theme, size, 
             <Freeze>{Screen()}</Freeze>
           </motion.div>
         </AnimatePresence>
-        <StatusBar time={STEPS[step].time} offline={offline} />
+        <StatusBar time={STEPS[step].time} wifi={wifi} signal={signal} />
         <AnimatePresence initial={false}>
           {sheet && <Scrim key="scrim" onClick={() => go("b1")} />}
           {sheet && <div key={sheet[0]} className="contents"><Freeze>{sheet[1]()}</Freeze></div>}

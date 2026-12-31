@@ -1,6 +1,7 @@
 "use client";
 /* The phone call, simulated. Nothing is ever dialled. */
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { onComputer } from "@/data/flows";
 import { fileName, SENT } from "@/data/files";
 import { PEOPLE, whoIs } from "@/data/recovery";
@@ -9,6 +10,7 @@ import type { GlyphName } from "./ios";
 import { Glyph } from "./ios";
 import { Facts, Page, Scroll, Tap } from "./ui";
 
+const clock = (s: number) => [Math.floor(s / 60), s % 60].map((n) => String(n).padStart(2, "0")).join(":");
 const openedAt = (step: string) => `${PEOPLE[whoIs(step)].opened}\u00a0pm`;
 /** What to say to the bank: one sentence, with the time the file was opened */
 export const useBankSay = () => { const { f, sc, step } = useEnv(); return f(onComputer(step, sc) ? "bankSayPc" : "bankSay", openedAt(step)); };
@@ -31,7 +33,8 @@ export function CallScreen({ to }: { to: "rohan" | "bank" | "1930" }) {
 
   useEffect(() => {
     if (still) return;
-    const id = setInterval(() => setSec((s) => s + 1), 1000);
+    const from = Date.now(); // counted from the clock, so a busy phone never falls behind
+    const id = setInterval(() => { const s = Math.floor((Date.now() - from) / 1000) - 2; flushSync(() => setSec(s)); }, 250);
     return () => clearInterval(id);
   }, [still]);
   const next = () => {
@@ -50,7 +53,7 @@ export function CallScreen({ to }: { to: "rohan" | "bank" | "1930" }) {
     <Page className="bg-[#161618]">
       <Scroll className="px-4">
         <div className="call-top text-center">
-          <p className="t-body text-[#b9bcbf] tabular-nums" role="timer" aria-live="off">{ringing ? t.calling : fails ? (to === "rohan" ? t.noAnswer : t.noConnect) : `00:${String(sec + (still ? 0 : 1)).padStart(2, "0")}`}</p>
+          <p className="t-body text-[#b9bcbf] tabular-nums" role="timer" aria-live="off">{ringing ? t.calling : fails ? (to === "rohan" ? t.noAnswer : t.noConnect) : clock(sec + (still ? 0 : 1))}</p>
           <h1 className={to === "rohan" ? "t-large mt-1" : "t-title mt-1"}>{name}</h1>
           {to === "rohan" && <p className="t-body mt-1 text-[#b9bcbf]">{t.mobile}</p>}
         </div>

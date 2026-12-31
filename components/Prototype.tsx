@@ -47,7 +47,14 @@ export function Prototype() {
   const jump = useCallback<Go>((s, patch) => move(s, patch, true), [move]);
   const at = settle(step, sc);
   const line = why(at, sc);
-  useEffect(() => { document.title = `${STEPS[at].title} | Sent by someone you trust`; }, [at]);
+  useEffect(() => {
+    const name = `${STEPS[at].title} | Sent by someone you trust`;
+    const set = () => { if (document.title !== name) document.title = name; };
+    set();
+    const mo = new MutationObserver(set); // Next can put the first page's title back when it finishes late
+    mo.observe(document.head, { childList: true, subtree: true, characterData: true });
+    return () => mo.disconnect();
+  }, [at]);
   const on = ONWARD[step];
   const onward = on && (
     <button type="button" onClick={() => jump(on.step)} className="inline-flex min-h-11 items-center gap-2 font-medium text-ink underline underline-offset-4">{on.label}<Glyph name="arrow" size={16} /></button>

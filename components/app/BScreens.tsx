@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useEnv } from "@/lib/proto";
 import { Btn, Facts, Group, InlineError, Quote, Screen } from "./ui";
 
@@ -9,7 +10,7 @@ export function WarnScreen() {
   const [busy, setBusy] = useState(false);
   useEffect(() => {
     if (!busy) return;
-    const id = setTimeout(() => { setBusy(false); if (sc.send === "fail" && !failed) go("b-failed"); else go("b6", { send: "ok" }); }, 1200);
+    const id = setTimeout(() => flushSync(() => { setBusy(false); if (sc.send === "fail" && !failed) go("b-failed"); else go("b6", { send: "ok" }); }), 1200);
     return () => clearTimeout(id);
   }, [busy, sc.send, failed, go]);
   return (

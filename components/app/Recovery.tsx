@@ -1,5 +1,6 @@
 "use client";
 /* The one recovery, for Papa and for Rohan. Who, when and what order come from data/recovery.ts. */
+import { flushSync } from "react-dom";
 import { useEffect, useState, type ReactNode } from "react";
 import { CHAT_COUNT, FAMILY_COUNT } from "@/data/cast";
 import { onComputer } from "@/data/flows";
@@ -105,7 +106,7 @@ export function PinScreen() {
   const [n, setN] = useState(still ? 3 : 0);
   useEffect(() => {
     if (n < 6 || still) return;
-    const id = setTimeout(() => to("tell"), 350);
+    const id = setTimeout(() => flushSync(() => to("tell")), 350);
     return () => clearTimeout(id);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [n, still, step]);
